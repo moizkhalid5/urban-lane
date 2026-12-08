@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import Link from "next/link";
 import { listProducts, getFacets } from "@/lib/queries/products";
 import {
@@ -14,10 +15,13 @@ import { SortSelect } from "@/components/collection/SortSelect";
 import { ProductFeed } from "@/components/collection/ProductFeed";
 import { feedFilter, FEED_BATCH } from "@/lib/queries/product-feed";
 
-export const metadata: Metadata = {
-  title: "Offers",
-  description: "Products cheaper at Urban Lane than at UK retailers, and everything on sale.",
-};
+// Filtered views (?save=, ?gender=) share this address, so Google keeps one page.
+export const metadata: Metadata = pageMetadata({
+  path: "/offers",
+  title: "Offers & Sale on UK Brands in Pakistan",
+  description:
+    "Original UK high-street clothing and makeup for less: everything on sale, and products cheaper at Urban Lane than at UK retailers. Cash on delivery across Pakistan.",
+});
 
 const DEPARTMENTS = [
   { key: "", label: "All" },

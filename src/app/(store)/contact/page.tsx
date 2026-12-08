@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import { getSiteSettings } from "@/lib/settings";
 import { ContactForm } from "@/components/forms/ContactForm";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with the Urban Lane team.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact Urban Lane: WhatsApp, Email and Phone",
+  description: "Questions about an order, sizes, delivery or returns? Contact Urban Lane on WhatsApp, by phone or by email. We deliver original UK brands across Pakistan.",
+});
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();

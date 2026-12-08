@@ -41,6 +41,18 @@ const nextConfig = {
     // in place (admin uploads get unique names), so re-processing them only slows pages down.
     minimumCacheTTL: 31536000,
   },
+  // One address for the whole shop: www.urbanlane.uk served a full second copy of every page, which
+  // splits Google's signals between two sites. Send it permanently to urbanlane.uk (same path and query).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.urbanlane.uk" }],
+        destination: "https://urbanlane.uk/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

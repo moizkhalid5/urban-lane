@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, productLd } from "@/lib/seo/structured-data";
 import { productMetadata } from "@/lib/seo/meta";
 import { getSiteSettings } from "@/lib/settings";
+import { prisma } from "@/lib/prisma";
 import { TrackRecentlyViewed } from "@/components/product/TrackRecentlyViewed";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { isWishlisted } from "@/lib/wishlist";
@@ -43,7 +44,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
-  return productMetadata(product, await getSiteSettings());
+  const [settings, sameName] = await Promise.all([
+    getSiteSettings(),
+    prisma.product.count({ where: { title: product.title, status: "ACTIVE", id: { not: product.id } } }),
+  ]);
+  return productMetadata(product, settings, sameName > 0);
 }
 
 export default async function ProductPage({ params }: PageProps) {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import { RefundForm } from "@/components/forms/RefundForm";
 
-export const metadata: Metadata = {
-  title: "Returns & Refunds",
-  description: "Start a return or refund request with Urban Lane.",
-  alternates: { canonical: "/returns" },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/returns",
+  title: "Free 14-Day Returns & Refunds",
+  description: "Returns are free at Urban Lane: you have 14 days from delivery to return unworn items with their tags. Start a return or refund request online.",
+});
 
 export default function ReturnsPage() {
   return (

@@ -10,10 +10,15 @@ import { SaleListing } from "@/components/sale/SaleListing";
 export async function generateMetadata(): Promise<Metadata> {
   const sale = await activeSale();
   const off = sale?.maxPct ? `Up to ${sale.maxPct}% Off` : "Discounts on";
+  // Once it's over the page only says so: kept out of Google (no stale dates in results) until it runs again.
+  const ended = new Date() >= SALE.ends;
   return {
     title: `${SALE.title} Pakistan: ${off} UK Brands`,
-    description: `The Urban Lane ${SALE.title}: ${sale?.maxPct ? `up to ${sale.maxPct}% off ` : ""}original UK high-street clothing and makeup, until ${SALE.lastDay}. Cash on delivery across Pakistan.`,
+    description: ended
+      ? `The Urban Lane ${SALE.title}: our yearly sale on original UK high-street clothing and makeup, with cash on delivery across Pakistan.`
+      : `The Urban Lane ${SALE.title}: ${sale?.maxPct ? `up to ${sale.maxPct}% off ` : ""}original UK high-street clothing and makeup, until ${SALE.lastDay}. Cash on delivery across Pakistan.`,
     alternates: { canonical: SALE.href },
+    ...(ended && !sale && { robots: { index: false, follow: true } }),
   };
 }
 

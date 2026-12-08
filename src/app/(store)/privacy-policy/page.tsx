@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import { PageShell } from "@/components/layout/PageShell";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy-policy",
   title: "Privacy Policy",
-  description: "How Urban Lane collects, uses and protects your data.",
-  alternates: { canonical: "/privacy-policy" },
-};
+  description: "How Urban Lane collects, uses and protects your personal data when you shop with us.",
+});
 
 export default function PrivacyPolicyPage() {
   return (
