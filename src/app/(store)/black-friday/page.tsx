@@ -19,10 +19,15 @@ async function topDiscount() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const pct = await topDiscount();
+  // Once it's over the page only says so: kept out of Google (no stale dates in results) until it runs again.
+  const ended = new Date() >= E.ends;
   return {
-    title: `${E.title} Pakistan: ${pct ? `Up to ${pct}% Off` : "Discounts on"} UK Brands`,
-    description: `The Urban Lane ${E.title}: ${pct ? `up to ${pct}% off ` : ""}original UK high-street clothing, ${E.firstDay} to ${E.lastDay}. Cash on delivery across Pakistan.`,
+    title: `${E.title} Pakistan: ${!ended && pct ? `Up to ${pct}% Off` : "Discounts on"} UK Brands`,
+    description: ended
+      ? `The Urban Lane ${E.title}: our yearly sale on original UK high-street clothing, with cash on delivery across Pakistan.`
+      : `The Urban Lane ${E.title}: ${pct ? `up to ${pct}% off ` : ""}original UK high-street clothing, ${E.firstDay} to ${E.lastDay}. Cash on delivery across Pakistan.`,
     alternates: { canonical: E.href },
+    ...(ended && { robots: { index: false, follow: true } }),
   };
 }
 

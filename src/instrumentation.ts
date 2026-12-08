@@ -10,4 +10,7 @@ export async function register() {
   // New wholesale prospects (research files) into Admin → Wholesale, once each (lib/wholesale/seed.ts)
   const { seedWholesaleProspectsOnce } = await import("@/lib/wholesale/seed");
   await seedWholesaleProspectsOnce();
+  // New product descriptions, applied to products whose description is still thin (lib/descriptions/seed.ts)
+  const { seedDescriptionsOnce } = await import("@/lib/descriptions/seed");
+  await seedDescriptionsOnce();
 }

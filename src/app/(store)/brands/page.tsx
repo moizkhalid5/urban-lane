@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { BrandSlider } from "@/components/home/BrandSlider";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/brands",
   title: "UK Brands in Pakistan: Next, H&M, M&S & More",
   description:
     "Every brand at Urban Lane, A to Z: original UK high-street clothing and international makeup brands, delivered across Pakistan with cash on delivery.",
-  alternates: { canonical: "/brands" },
-};
+});
 
 export default async function BrandsPage() {
   const brands = await prisma.brand.findMany({ orderBy: { name: "asc" } });

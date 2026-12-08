@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/meta";
 import { PageShell } from "@/components/layout/PageShell";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
   title: "Terms & Conditions",
-  description: "The terms governing your use of Urban Lane.",
-  alternates: { canonical: "/terms" },
-};
+  description: "The terms for using the Urban Lane website and ordering from us: orders, prices, payment, delivery and returns.",
+});
 
 export default function TermsPage() {
   return (
