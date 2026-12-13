@@ -20,7 +20,7 @@ export type RingEntry = { productId: string; image: string | null };
 export type RingSettings = { eyebrow: string; heading: string; items: RingEntry[] };
 
 export const RING_MIN = 3;
-export const RING_MAX = 14;
+export const RING_MAX = 30;
 export const RING_DEFAULT_EYEBROW = "Shop the look";
 export const RING_DEFAULT_HEADING = "Turn the ring, pick your style";
 
