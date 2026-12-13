@@ -11,11 +11,11 @@ import { getHomepageReviews } from "@/lib/reviews/queries";
 import { HomeHeroSlider } from "@/components/home/HomeHeroSlider";
 import { HOME_SLIDES, HOME_WINTER } from "@/lib/collection-heroes";
 import { WideBanner } from "@/components/home/WideBanner";
-import { HangingRail } from "@/components/home/HangingRail";
 import { FeaturedSplit } from "@/components/home/FeaturedSplit";
 import { getFeaturedPickIds } from "@/lib/featured";
 import { getProductsByIds } from "@/lib/queries/product-detail";
-import { getHomepageRail } from "@/lib/rail/queries";
+import { getHomepageRing } from "@/lib/ring/queries";
+import { ProductRing } from "@/components/home/ProductRing";
 import { SalePoster } from "@/components/home/SalePoster";
 import { activeSale } from "@/lib/sale";
 import type { Metadata } from "next";
@@ -85,7 +85,7 @@ const FEATURED_ROWS = [
 export default async function HomePage() {
   const currency = await getActiveCurrency();
 
-  const [featuredRows, newArrivals, outlet, tiles, brands, homepageReviews, rail, sale, settings, leading] = await Promise.all([
+  const [featuredRows, newArrivals, outlet, tiles, brands, homepageReviews, sale, settings, leading, ring] = await Promise.all([
     // Products chosen in Admin → Homepage featured, or else the department's featured products
     getFeaturedPickIds().then((picks) =>
       Promise.all(
@@ -107,15 +107,11 @@ export default async function HomePage() {
     }),
     prisma.brand.findMany({ where: { isFeatured: true }, orderBy: { position: "asc" } }),
     getHomepageReviews(15),
-    getHomepageRail(),
     activeSale(),
     getSiteSettings(),
     topBrands(8),
+    getHomepageRing(),
   ]);
-
-  // Hanging rail (Admin → Homepage rail), at the place chosen there
-  const railAt = (placement: string) =>
-    rail?.settings.placement === placement ? <HangingRail collections={rail.collections} currency={currency} heading={rail.settings.heading} /> : null;
 
   return (
     <>
@@ -131,10 +127,12 @@ export default async function HomePage() {
         <h1 className="text-xs font-medium uppercase tracking-[0.25em] text-ink-muted md:text-sm">Original UK high-street brands, delivered across Pakistan</h1>
       </div>
 
-      {/* During the 11.11 sale: its poster pops up once per visitor at the rail (lib/sale.ts) */}
+      {/* During a sale: its poster pops up once per visitor at the product ring (lib/sale.ts) */}
       {sale?.event.poster && <SalePoster name={sale.event.name} href={sale.event.href} poster={sale.event.poster} storageKey="sale-1111-poster-seen" />}
 
-      {railAt("after-hero")}
+      {/* 3D product ring: models wearing the products, standing round a turntable (Admin → Homepage ring).
+          It took the hanging rail's place as the first section after the banner. */}
+      {ring && <ProductRing eyebrow={ring.eyebrow} heading={ring.heading} items={ring.items} currency={currency} className="mt-10" />}
 
       {/* Category tiles */}
       <section className="container-site py-14">
@@ -165,15 +163,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {railAt("after-brands")}
 
       {/* Brand film, in line with the other sections */}
       <BrandVideo />
 
       {/* Featured: one row per department, up to 8 products each */}
       <FeaturedSplit departments={FEATURED_ROWS.map((r, i) => ({ ...r, products: featuredRows[i].products }))} currency={currency} />
-
-      {railAt("after-featured")}
 
       {/* Winter Collection banner, full width (lib/collection-heroes.ts) */}
       <WideBanner banner={HOME_WINTER} />
@@ -183,8 +178,6 @@ export default async function HomePage() {
         <SectionHeading title="New arrivals" href="/collections/women" />
         <ProductGrid products={newArrivals.products} currency={currency} />
       </section>
-
-      {railAt("after-new")}
 
       {/* Outlet strip */}
       {outlet.products.length > 0 && (
