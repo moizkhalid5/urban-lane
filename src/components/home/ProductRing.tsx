@@ -21,7 +21,10 @@ import { cn } from "@/lib/utils";
  * render per frame). The loop sleeps when nothing moves or the section is off screen.
  */
 
-type Props = { eyebrow: string; heading: string; items: RingProduct[]; currency: DisplayCurrency };
+type Props = { eyebrow: string; heading: string; items: RingProduct[]; currency: DisplayCurrency; className?: string };
+
+/** The section's id (the sale poster opens when shoppers reach it). */
+export const RING_ELEMENT_ID = "product-ring";
 
 const TAU = Math.PI * 2;
 /** Angle wrapped to [−π, π). */
@@ -45,7 +48,7 @@ const SNAP_SPEED = 0.35;
 
 type Mode = "rest" | "edge" | "settle" | "drag" | "fling" | "snap";
 
-export function ProductRing({ eyebrow, heading, items, currency }: Props) {
+export function ProductRing({ eyebrow, heading, items, currency, className }: Props) {
   const n = items.length;
   const step = TAU / n;
 
@@ -456,7 +459,7 @@ export function ProductRing({ eyebrow, heading, items, currency }: Props) {
   const pct = open ? discountPercent(open.priceCents, open.compareAtCents) : null;
 
   return (
-    <section ref={sectionRef} aria-labelledby="ring-heading" className="bg-[#edf1f5] py-14" onKeyDown={onKeyDown}>
+    <section ref={sectionRef} id={RING_ELEMENT_ID} aria-labelledby="ring-heading" className={cn("bg-[#edf1f5] py-14", className)} onKeyDown={onKeyDown}>
       <div className="container-site text-center">
         {eyebrow && <p className="text-xs font-medium uppercase tracking-[0.25em] text-ink-muted md:text-sm">{eyebrow}</p>}
         <h2 id="ring-heading" className="mt-2 text-2xl font-medium md:text-3xl">

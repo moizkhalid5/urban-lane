@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { RAIL_ELEMENT_ID } from "@/components/home/HangingRail";
+import { RING_ELEMENT_ID } from "@/components/home/ProductRing";
 
 type Props = {
   name: string;
@@ -29,7 +30,7 @@ const markSeen = (key: string) => {
 
 /**
  * The sale poster (lib/sale.ts) that pops up once per visitor on the homepage, when they scroll down to the
- * rail (or, on a homepage without the rail, a screen and a bit down). Its button leads to the sale page.
+ * product ring or the rail (or, on a homepage without either, a screen and a bit down). Its button leads to the sale page.
  * Closes with ✕, Esc or a click beside it. The picture loads only as the visitor nears the rail.
  */
 export function SalePoster({ name, href, poster, storageKey }: Props) {
@@ -54,7 +55,7 @@ export function SalePoster({ name, href, poster, storageKey }: Props) {
 
     // Only once the visitor scrolls: on a big screen the rail can already peek in when the page opens.
     const onScroll = () => {
-      const rail = document.getElementById(RAIL_ELEMENT_ID);
+      const rail = document.getElementById(RING_ELEMENT_ID) ?? document.getElementById(RAIL_ELEMENT_ID);
       if (rail) {
         const top = rail.getBoundingClientRect().top;
         // load the picture a little before the rail; open once the rail is well into the screen
