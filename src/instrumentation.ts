@@ -13,4 +13,10 @@ export async function register() {
   // New product descriptions, applied to products whose description is still thin (lib/descriptions/seed.ts)
   const { seedDescriptionsOnce } = await import("@/lib/descriptions/seed");
   await seedDescriptionsOnce();
+  // Product-name corrections (spelling, capitals, typos), once each (lib/catalog/name-fixes.ts)
+  const { applyNameFixesOnce } = await import("@/lib/catalog/name-fixes");
+  await applyNameFixesOnce();
+  // Tell Bing (and the other IndexNow engines) about new and changed pages; live site only (lib/seo/indexnow.ts)
+  const { scheduleIndexNow } = await import("@/lib/seo/indexnow");
+  scheduleIndexNow();
 }

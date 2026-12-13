@@ -169,3 +169,30 @@ export function breadcrumbLd(items: { name: string; href: string }[]) {
     itemListElement: items.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: absolute(c.href) })),
   };
 }
+
+/** A buying guide (/guides/…): an article published by the shop itself. */
+export function articleLd(a: { path: string; title: string; description: string; updated: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    url: absolute(a.path),
+    mainEntityOfPage: absolute(a.path),
+    dateModified: a.updated,
+    datePublished: a.updated,
+    inLanguage: "en-PK",
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    image: absolute("/images/og/urbanlane-share-v1.jpg"),
+  };
+}
+
+/** Questions and answers shown on a page, in the shape search engines and AI assistants read. */
+export function faqLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}

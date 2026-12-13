@@ -72,6 +72,7 @@ export function ListingGuide({
   shop,
   brandLinks = [],
   sectionLinks = [],
+  guideLinks = [],
 }: {
   /** The page's full name, e.g. "Women's Dresses" or "Next". */
   label: string;
@@ -80,6 +81,8 @@ export function ListingGuide({
   shop: ShopPolicy;
   brandLinks?: { name: string; href: string }[];
   sectionLinks?: { name: string; href: string }[];
+  /** Buying guides (/guides) that answer this page's questions in more depth. */
+  guideLinks?: { name: string; href: string }[];
 }) {
   if (!stats.count) return null;
   const t = tokensFor(stats, shop);
@@ -107,6 +110,21 @@ export function ListingGuide({
                 <li key={b.href}>
                   <Link href={b.href} className="inline-block border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-ink">
                     {b.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {guideLinks.length > 0 && (
+          <div>
+            <h2 className="text-lg font-medium">Helpful guides</h2>
+            <ul className="mt-3 space-y-2 text-[15px]">
+              {guideLinks.map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="underline underline-offset-4 transition-colors hover:text-ink-muted">
+                    {g.name}
                   </Link>
                 </li>
               ))}

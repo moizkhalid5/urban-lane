@@ -1,0 +1,385 @@
+{
+ "version": "product-names-2026-12",
+ "renames": [
+  {
+   "slug": "next-slim-fit-cotton-cargo-trouser-907-299",
+   "from": "Next Slim Fit Cotton Cargo  Trouser",
+   "to": "Next Slim Fit Cotton Cargo Trouser"
+  },
+  {
+   "slug": "5pp-high-leg-natural-ddd02652-147-16",
+   "from": "5pp High leg NATURAL",
+   "to": "Debenhams 5 Pack High Leg Knickers, Natural"
+  },
+  {
+   "slug": "5pp-micro-and-lace-fb-multi-ddd01590-144-68",
+   "from": "5pp Micro and Lace Fb MULTI",
+   "to": "Debenhams 5 Pack Micro and Lace Full Briefs, Multi"
+  },
+  {
+   "slug": "5pp-stripe-spot-full-brie-light-pink-ddd01538-696-20",
+   "from": "5pp Stripe Spot Full Brie LIGHT PINK",
+   "to": "Debenhams 5 Pack Stripe and Spot Full Briefs, Light Pink"
+  },
+  {
+   "slug": "5pp-paisley-lace-fb-natural-ddd01583-147-18",
+   "from": "5pp Paisley Lace Fb NATURAL",
+   "to": "Debenhams 5 Pack Paisley Lace Full Briefs, Natural"
+  },
+  {
+   "slug": "5pp-sprig-and-marl-fb-plum-ddd01638-204-16",
+   "from": "5pp Sprig & Marl Fb PLUM",
+   "to": "Debenhams 5 Pack Sprig and Marl Full Briefs, Plum"
+  },
+  {
+   "slug": "5pp-seasonal-cotton-full-brief-multi-ddd02642-144-16",
+   "from": "5pp Seasonal Cotton Full Brief MULTI",
+   "to": "Debenhams 5 Pack Seasonal Cotton Full Briefs, Multi"
+  },
+  {
+   "slug": "5pp-bikini-white-ddd01409-173-24",
+   "from": "5pp Bikini WHITE",
+   "to": "Debenhams 5 Pack Bikini Knickers, White"
+  },
+  {
+   "slug": "5pp-berry-butterfly-short-pink-ddd02661-155-16",
+   "from": "5pp Berry Butterfly Short PINK",
+   "to": "Debenhams 5 Pack Berry Butterfly Short Knickers, Pink"
+  },
+  {
+   "slug": "5pp-berry-butterfly-highleg-pink-ddd02657-155-16",
+   "from": "5pp Berry Butterfly Highleg PINK",
+   "to": "Debenhams 5 Pack Berry Butterfly High Leg Knickers, Pink"
+  },
+  {
+   "slug": "5pp-leopard-spot-high-leg-navy-ddd02666-148-20",
+   "from": "5pp Leopard Spot High Leg NAVY",
+   "to": "Debenhams 5 Pack Leopard Spot High Leg Knickers, Navy"
+  },
+  {
+   "slug": "5pp-sketchy-heart-fb-dark-grey-12-ddd01540-614-20",
+   "from": "5pp Sketchy Heart Fb DARK GREY 12",
+   "to": "Debenhams 5 Pack Sketchy Heart Full Briefs, Dark Grey"
+  },
+  {
+   "slug": "5pp-linear-floral-fb-jade-blue-ddd01492-654-20",
+   "from": "5pp Linear Floral Fb JADE BLUE",
+   "to": "Debenhams 5 Pack Linear Floral Full Briefs, Jade Blue"
+  },
+  {
+   "slug": "5pp-paisley-high-leg-light-pink-ddd01647-696-18",
+   "from": "5pp Paisley High Leg LIGHT PINK",
+   "to": "Debenhams 5 Pack Paisley High Leg Knickers, Light Pink"
+  },
+  {
+   "slug": "5pp-cornflower-short-light-blue-ddd01342-564-22",
+   "from": "5pp Cornflower Short LIGHT BLUE",
+   "to": "Debenhams 5 Pack Cornflower Short Knickers, Light Blue"
+  },
+  {
+   "slug": "riverisland-grey-tinted-slim-sunglasses-5881468",
+   "from": "RiverIsland Grey tinted slim sunglasses",
+   "to": "River Island Grey tinted slim sunglasses"
+  },
+  {
+   "slug": "riverisland-black-matte-framed-sunglasses-5881467",
+   "from": "RiverIsland Black matte framed sunglasses",
+   "to": "River Island Black matte framed sunglasses"
+  },
+  {
+   "slug": "riverisland-stone-check-slim-fit-short-sleeve-shirt-5942472",
+   "from": "RiverIsland Stone check slim fit short sleeve shirt",
+   "to": "River Island Stone check slim fit short sleeve shirt"
+  },
+  {
+   "slug": "riverisland-pink-stripe-short-sleeve-shirt-5819634",
+   "from": "RiverIsland Pink stripe short sleeve shirt",
+   "to": "River Island Pink stripe short sleeve shirt"
+  },
+  {
+   "slug": "riverisland-green-skinny-fit-chino-trousers-5809607",
+   "from": "RiverIsland Green skinny fit chino trousers",
+   "to": "River Island Green skinny fit chino trousers"
+  },
+  {
+   "slug": "riverisland-green-slim-fit-chino-trousers-5809802",
+   "from": "RiverIsland Green slim fit chino trousers",
+   "to": "River Island Green slim fit chino trousers"
+  },
+  {
+   "slug": "riverisland-blue-slim-fit-chino-trousers-5809833",
+   "from": "RiverIsland Blue slim fit chino trousers",
+   "to": "River Island Blue slim fit chino trousers"
+  },
+  {
+   "slug": "riverisland-stone-tapered-chino-trousers-5812513",
+   "from": "RiverIsland Stone tapered chino trousers",
+   "to": "River Island Stone tapered chino trousers"
+  },
+  {
+   "slug": "riverisland-khaki-check-slim-fit-short-sleeve-shirt-5942413",
+   "from": "RiverIsland Khaki check slim fit short sleeve shirt",
+   "to": "River Island Khaki check slim fit short sleeve shirt"
+  },
+  {
+   "slug": "riverisland-green-tapered-chinos-5809754",
+   "from": "RiverIsland Green tapered chinos",
+   "to": "River Island Green tapered chinos"
+  },
+  {
+   "slug": "riverisland-grey-zip-pocket-cargo-joggers-5913181",
+   "from": "RiverIsland Grey zip pocket cargo joggers",
+   "to": "River Island Grey zip pocket cargo joggers"
+  },
+  {
+   "slug": "riverisland-big-and-tall-khaki-skinny-fit-cargo-trousers-5733803",
+   "from": "Riverisland Big and Tall khaki skinny fit cargo trousers",
+   "to": "River Island Big and Tall khaki skinny fit cargo trousers"
+  },
+  {
+   "slug": "riverisland-purple-rr-triangle-logo-nylon-cap-5901752",
+   "from": "RiverIsland Purple RR triangle logo nylon cap",
+   "to": "River Island Purple RR triangle logo nylon cap"
+  },
+  {
+   "slug": "riverisland-green-washed-cargo-trousers-5901095",
+   "from": "RiverIsland Green washed cargo trousers",
+   "to": "River Island Green washed cargo trousers"
+  },
+  {
+   "slug": "riverisland-brown-washed-cargo-trousers-5910023",
+   "from": "RiverIsland Brown washed cargo trousers",
+   "to": "River Island Brown washed cargo trousers"
+  },
+  {
+   "slug": "riverisland-dark-charcoal-zeus-cargo-trouser-5790960",
+   "from": "RiverIsland Dark Charcoal Zeus Cargo Trouser",
+   "to": "River Island Dark Charcoal Zeus Cargo Trouser"
+  },
+  {
+   "slug": "riverisland-grey-washed-denim-jacket-5934143",
+   "from": "RiverIsland Grey washed denim jacket",
+   "to": "River Island Grey washed denim jacket"
+  },
+  {
+   "slug": "riverisland-black-nylon-panel-funnel-neck-slim-fit-jacket-5884967",
+   "from": "RiverIsland Black nylon panel funnel neck slim fit jacket",
+   "to": "River Island Black nylon panel funnel neck slim fit jacket"
+  },
+  {
+   "slug": "asos-jack-and-jones-large-logo-t-shirt-in-off-white-red-and-black-logo-103114981",
+   "from": "Asos Jack & Jones large logo t-shirt in off white(red &black logo)",
+   "to": "ASOS Jack & Jones large logo t-shirt in off white (red and black logo)"
+  },
+  {
+   "slug": "asos-jack-and-jones-large-logo-t-shirt-in-white-blue-and-black-logo-103114984",
+   "from": "Asos Jack & Jones large logo t-shirt in white(blue & black logo)",
+   "to": "ASOS Jack & Jones large logo t-shirt in white (blue and black logo)"
+  },
+  {
+   "slug": "threadbare-slater-shorts-lounge-set-with-tipping-in-grey-and-navy-1971721",
+   "from": "Threadbare slater shorts lounge set with tipping in grey and \nnavy",
+   "to": "Threadbare slater shorts lounge set with tipping in grey and navy"
+  },
+  {
+   "slug": "tu-clothing-mini-safari-138611867",
+   "from": "TU Clothing Mini Safari",
+   "to": "Tu Clothing Mini Safari"
+  },
+  {
+   "slug": "next-2-pack-low-impact-wire-free-sports-bra-top-yoga-pilates-orange-black-982-552",
+   "from": "NEXT 2 Pack Low Impact Wire Free Sports Bra Top Yoga Pilates Orange Black",
+   "to": "Next 2 Pack Low Impact Wire Free Sports Bra Tops, Orange and Black"
+  },
+  {
+   "slug": "next-flippy-sequin-gaming-print-t-shirt-khaki-855-488",
+   "from": "Next FLIPPY SEQUIN GAMING - Print T-shirt - khaki",
+   "to": "Next Flippy Sequin Gaming Print T-Shirt, Khaki"
+  },
+  {
+   "slug": "next-3-pack-grey-t-shirt-253-647",
+   "from": "NEXT 3 Pack Grey T-Shirt",
+   "to": "Next 3 Pack Grey T-Shirt"
+  },
+  {
+   "slug": "debenhams-oversized-flat-top-aviator-sunglasses-nude-agg07197-295-35",
+   "from": "Debenhams Oversized Flat Top Aviator Sunglasses NUDE",
+   "to": "Debenhams Oversized Flat Top Aviator Sunglasses Nude"
+  },
+  {
+   "slug": "debenhams-oversized-single-lens-sunglasses-black-mpp93172-105-35",
+   "from": "Debenhams Oversized Single Lens Sunglasses BLACK",
+   "to": "Debenhams Oversized Single Lens Sunglasses Black"
+  },
+  {
+   "slug": "debenhams-iridescent-flat-top-cat-eye-sunglasses-black-agg06674-105-35",
+   "from": "Debenhams Iridescent Flat Top Cat Eye Sunglasses BLACK",
+   "to": "Debenhams Iridescent Flat Top Cat Eye Sunglasses Black"
+  },
+  {
+   "slug": "debenhams-oversized-aviator-sunglasses-black-mpp93177-105-35",
+   "from": "Debenhams oversized aviator sunglasses BLACK",
+   "to": "Debenhams oversized aviator sunglasses Black"
+  },
+  {
+   "slug": "debenhams-gold-aviator-sunglasses-gold-aqq03689-128-57",
+   "from": "Debenhams Gold Aviator Sunglasses GOLD",
+   "to": "Debenhams Gold Aviator Sunglasses Gold"
+  },
+  {
+   "slug": "debenhams-frameless-tinted-square-sunglasses-black-agg06671-105-35",
+   "from": "Debenhams Frameless Tinted Square Sunglasses BLACK",
+   "to": "Debenhams Frameless Tinted Square Sunglasses Black"
+  },
+  {
+   "slug": "debenhams-grey-tort-round-sunglasses-grey-aqq03704-131-57",
+   "from": "Debenhams Grey Tort Round Sunglasses GREY",
+   "to": "Debenhams Grey Tort Round Sunglasses Grey"
+  },
+  {
+   "slug": "hollister-must-have-v-neck-t-shirt-5-pack-646410586",
+   "from": "Hollister MUST-HAVE V-NECK T-SHIRT 5-PACK",
+   "to": "Hollister Must-Have V-Neck T-Shirt 5-Pack"
+  },
+  {
+   "slug": "hollister-must-have-crewneck-t-shirt-5-pack-646404469",
+   "from": "Hollister MUST-HAVE CREWNECK T-SHIRT 5-PACK",
+   "to": "Hollister Must-Have Crewneck T-Shirt 5-Pack"
+  },
+  {
+   "slug": "hollister-applique-logo-graphic-tee-navy-646114980",
+   "from": "Hollister APPLIQUE LOGO GRAPHIC TEE Navy",
+   "to": "Hollister Applique Logo Graphic Tee Navy"
+  },
+  {
+   "slug": "hollister-applique-logo-graphic-tee-black-646114867",
+   "from": "Hollister APPLIQUE LOGO GRAPHIC TEE Black",
+   "to": "Hollister Applique Logo Graphic Tee Black"
+  },
+  {
+   "slug": "hollister-curved-hem-t-shirt-3-pack-646387494",
+   "from": "Hollister CURVED HEM T-SHIRT 3-PACK",
+   "to": "Hollister Curved Hem T-Shirt 3-Pack"
+  },
+  {
+   "slug": "tu-clothing-dress-138652925",
+   "from": "TU Clothing DRESS",
+   "to": "Tu Clothing Dress"
+  },
+  {
+   "slug": "m-and-s-newborn-shortsleeves-baby-bodystocking-pack-of-3-5576593",
+   "from": "M&S Newborn shortsleeves baby bodystocking Pack of 3",
+   "to": "M&S Newborn Short Sleeve Baby Bodysuits, Pack of 3"
+  },
+  {
+   "slug": "m-and-s-newborn-sleeveless-bodystocking-pack-of-2-9873230",
+   "from": "M&S Newborn sleeveless bodystocking Pack of 2",
+   "to": "M&S Newborn Sleeveless Bodysuits, Pack of 2"
+  },
+  {
+   "slug": "m-and-s-teddy-bear-short-sleeves-shirt-with-doted-short-1362787",
+   "from": "M&S Teddy bear short sleeves shirt with doted short",
+   "to": "M&S Teddy Bear Short Sleeve Shirt with Dotted Shorts"
+  },
+  {
+   "slug": "oysho-ecru-longline-removable-padding-geometric-lace-bralette-li1771",
+   "from": "OYSHO ECRU Longline Removable Padding Geometric Lace Bralette",
+   "to": "Oysho Ecru Longline Removable Padding Geometric Lace Bralette"
+  },
+  {
+   "slug": "oysho-mauve-non-wired-extra-comfort-bra-li2110",
+   "from": "OYSHO MAUVE Non-Wired Extra Comfort Bra",
+   "to": "Oysho Mauve Non-Wired Extra Comfort Bra"
+  },
+  {
+   "slug": "nasty-gal-jersey-gingham-pajama-short-3pc-sets-agg08175-373-30",
+   "from": "NASTY GAL Jersey Gingham Pajama Short- 3pc sets",
+   "to": "Nasty Gal Jersey Gingham Pyjama Shorts Set (3 Pieces)"
+  },
+  {
+   "slug": "nasty-gal-jersey-gingham-pajama-short-scrunchle-3pc-sets-agg08175-105-30",
+   "from": "NASTY GAL Jersey Gingham Pajama Short Scrunchle 3pc sets",
+   "to": "Nasty Gal Jersey Gingham Pyjama Shorts and Scrunchie Set (3 Pieces)"
+  },
+  {
+   "slug": "dorothy-perkins-pink-with-white-star-shirt-with-pajama-set-33502604",
+   "from": "Dorothy perkins Pink with white star shirt with pajama set",
+   "to": "Dorothy Perkins Pink with white star shirt with pajama set"
+  },
+  {
+   "slug": "dorothy-perkins-monochrome-spot-print-long-leg-pyjamas-set-33903213",
+   "from": "Dorothy perkins Monochrome Spot Print Long Leg Pyjamas Set",
+   "to": "Dorothy Perkins Monochrome Spot Print Long Leg Pyjamas Set"
+  },
+  {
+   "slug": "love-and-roses-jersey-top-with-white-dot-r08-670-144-000085",
+   "from": "Love & roses Jersey top with white dot",
+   "to": "Love & Roses Jersey top with white dot"
+  },
+  {
+   "slug": "racing-green-solid-fleece-quilt-navy-xdd01256-148-30",
+   "from": "Racing green Solid Fleece Quilt Navy",
+   "to": "Racing Green Solid Fleece Quilt Navy"
+  },
+  {
+   "slug": "racing-green-thinsulate-padded-jacket-navy-xd001315-148-30",
+   "from": "Racing green Thinsulate Padded Jacket NAVY",
+   "to": "Racing Green Thinsulate Padded Jacket Navy"
+  },
+  {
+   "slug": "racing-green-thinsulate-padded-jacket-black-xd001241-105-56",
+   "from": "Racing green Thinsulate Padded Jacket BLACK",
+   "to": "Racing Green Thinsulate Padded Jacket Black"
+  },
+  {
+   "slug": "brave-soul-london-black-cotton-jumper-5054072874811",
+   "from": "Brave soul London Black cotton jumper",
+   "to": "Brave Soul London Black cotton jumper"
+  },
+  {
+   "slug": "5pp-leopard-spot-full-brief-navy-ddd02625-148-16",
+   "from": "5pp Leopard Spot Full Brief NAVY",
+   "to": "Debenhams 5 Pack Leopard Spot Full Briefs, Navy"
+  },
+  {
+   "slug": "oysho-black-geometric-lace-non-padded-bra-li2354",
+   "from": "OYSHO BLACK Geometric Lace Non-Padded Bra",
+   "to": "Oysho Black Geometric Lace Non-Padded Bra"
+  },
+  {
+   "slug": "oysho-black-geo-lace-lightly-padded-bra-li2406",
+   "from": "OYSHO BLACK Geo Lace Lightly Padded Bra",
+   "to": "Oysho Black Geo Lace Lightly Padded Bra"
+  },
+  {
+   "slug": "maybelline-master-strobing-stick-highlighter-100-lightiridescent-3600531342265",
+   "from": "Maybelline Master Strobing Stick Highlighter 100 LightIridescent",
+   "to": "Maybelline Master Strobing Stick Highlighter 100 Light Iridescent"
+  },
+  {
+   "slug": "loreal-lipstick-color-riche-ruby-gold-a8912502",
+   "from": "Loreal Lipstick Color Riche Ruby Gold",
+   "to": "L'Oreal Color Riche Lipstick Ruby Gold"
+  },
+  {
+   "slug": "rimmel-60-second-flip-flop-nail-polish-17-34221287406",
+   "from": "RIMMEL 60 SECOND FLIP FLOP NAIL POLISH 17",
+   "to": "Rimmel 60 Second Flip Flop Nail Polish 17"
+  },
+  {
+   "slug": "nyx-lip-smacking-fun-colors-lipstick-643-femme-lss643",
+   "from": "NYX Lip Smacking Fun Colors Lipstick  643 Femme",
+   "to": "NYX Lip Smacking Fun Colors Lipstick 643 Femme"
+  },
+  {
+   "slug": "nyx-high-voltage-lipstick-02-vine-and-dine-hlvs02",
+   "from": "NYX High Voltage Lipstick  02 Vine & Dine",
+   "to": "NYX High Voltage Lipstick 02 Vine & Dine"
+  },
+  {
+   "slug": "covergirl-smoothers-foundation-720-creamy-natural-2270000029",
+   "from": "Covergirl  Smoothers Foundation 720 Creamy Natural",
+   "to": "Covergirl Smoothers Foundation 720 Creamy Natural"
+  }
+ ]
+}
