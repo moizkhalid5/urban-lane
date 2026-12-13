@@ -1,3 +1,6 @@
+import { MORE_CATEGORY_GUIDES } from "./content-collections-more";
+import { MORE_BRAND_GUIDES } from "./content-brands-more";
+
 /**
  * Hand-written buying guides for the listing pages that matter most (departments, the biggest categories
  * and brands), shown under the products: what's there, how sizes work, what each brand is like. Written for
@@ -366,3 +369,10 @@ export const BRAND_GUIDES: Record<string, Guide> = {
     sections: [{ heading: "Original Rimmel London in Pakistan", paragraphs: ["Rimmel London is a British makeup brand known for lipsticks, nail polish and eye makeup with a London attitude, sold at Urban Lane as the original products."] }],
   },
 };
+
+// The rest of the collection and brand pages (written Dec 2026), kept in their own files.
+
+/** A collection page's guide, if it has one. */
+export const categoryGuide = (slug: string): Guide | undefined => CATEGORY_GUIDES[slug] ?? MORE_CATEGORY_GUIDES[slug];
+/** A brand page's guide, if it has one. */
+export const brandGuide = (slug: string): Guide | undefined => BRAND_GUIDES[slug] ?? MORE_BRAND_GUIDES[slug];

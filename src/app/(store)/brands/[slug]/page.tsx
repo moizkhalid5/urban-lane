@@ -12,7 +12,8 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { getSiteSettings } from "@/lib/settings";
 import { brandMetadata } from "@/lib/seo/meta";
 import { brandStats } from "@/lib/seo/stats";
-import { BRAND_GUIDES } from "@/lib/seo/content";
+import { brandGuide } from "@/lib/seo/content";
+import { guidesFor } from "@/lib/guides/articles";
 import { breadcrumbLd } from "@/lib/seo/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ListingGuide, guideIntro } from "@/components/seo/ListingGuide";
@@ -48,7 +49,7 @@ export default async function BrandPage({ params, searchParams }: PageProps) {
     brandStats(brand.id),
     getSiteSettings(),
   ]);
-  const guide = BRAND_GUIDES[brand.slug];
+  const guide = brandGuide(brand.slug);
   const intro = brand.description || guideIntro(guide, stats, settings);
   const unfiltered = Object.keys(sp).length === 0;
 
@@ -110,6 +111,7 @@ export default async function BrandPage({ params, searchParams }: PageProps) {
           guide={guide}
           stats={stats}
           shop={settings}
+          guideLinks={guidesFor({ brand: brand.slug }).map((g) => ({ name: g.title, href: `/guides/${g.slug}` }))}
           sectionLinks={stats.departments.map((d) => ({
             name: `${brand.name} ${DEPT_FOR[d]}`,
             href: `/collections/${DEPT_LINKS[d]}?brands=${brand.slug}`,

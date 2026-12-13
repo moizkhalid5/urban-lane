@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { APP_URL } from "@/lib/site";
 import { activeSale } from "@/lib/sale";
 import { brandProductCounts, indexableCategoryIds } from "@/lib/seo/indexing";
+import { GUIDES } from "@/lib/guides/articles";
 
 // Generated at request time, not at build (the build has no DATABASE_URL).
 export const dynamic = "force-dynamic";
@@ -23,7 +24,8 @@ const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${APP_UR
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: APP_URL },
-    ...["/brands", "/about", "/contact", "/faq", "/shipping-policy", "/returns"].map((path) => ({ url: `${APP_URL}${path}` })),
+    ...["/brands", "/about", "/contact", "/faq", "/shipping-policy", "/returns", "/guides"].map((path) => ({ url: `${APP_URL}${path}` })),
+    ...GUIDES.map((g) => ({ url: `${APP_URL}/guides/${g.slug}`, lastModified: new Date(`${g.updated}T00:00:00Z`) })),
   ];
 
   // Resilient: if the DB is unreachable, still return the static pages (the build never needs a database).

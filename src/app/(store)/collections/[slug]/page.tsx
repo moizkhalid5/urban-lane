@@ -21,7 +21,8 @@ import { getSiteSettings } from "@/lib/settings";
 import { categoryMetadata } from "@/lib/seo/meta";
 import { categoryStats } from "@/lib/seo/stats";
 import { categoryLabel } from "@/lib/seo/copy";
-import { CATEGORY_GUIDES } from "@/lib/seo/content";
+import { categoryGuide } from "@/lib/seo/content";
+import { guidesFor } from "@/lib/guides/articles";
 import { isCatchAllCategory } from "@/lib/seo/indexing";
 import { breadcrumbLd } from "@/lib/seo/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -68,7 +69,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   // The category's full name ("Baby Girls' Tops (0–24 Months)" rather than "Tops") and its buying guide.
   const path = [...ancestors.map((a) => a.name), category.name];
   const label = categoryLabel(path);
-  const guide = CATEGORY_GUIDES[category.slug];
+  const guide = categoryGuide(category.slug);
   const intro = category.description || guideIntro(guide, stats, settings);
 
   // Department landing sections (banner, shop-by tiles) show on the plain Kids / Men / Women
@@ -206,6 +207,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
           guide={guide}
           stats={stats}
           shop={settings}
+          guideLinks={guidesFor({ category: category.slug }).map((g) => ({ name: g.title, href: `/guides/${g.slug}` }))}
           brandLinks={stats.brands.slice(0, 10).map((b) => ({ name: b.name, href: `/brands/${b.slug}` }))}
           sectionLinks={[
             ...children.map((c) => ({ name: categoryLabel([...path, c.name]), href: `/collections/${c.slug}` })),

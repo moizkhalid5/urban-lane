@@ -19,7 +19,10 @@ export function Accordion({ items, defaultOpen = 0 }: { items: AccordionItem[]; 
             {item.title}
             <span className={cn("transition-transform", open === i && "rotate-45")}>+</span>
           </button>
-          {open === i && <div className="prose-sm pb-4 text-sm leading-relaxed text-ink-soft">{item.content}</div>}
+          {/* Always in the page (hidden while closed), so search engines and AI assistants can read every answer. */}
+          <div hidden={open !== i} className="prose-sm pb-4 text-sm leading-relaxed text-ink-soft">
+            {item.content}
+          </div>
         </div>
       ))}
     </div>
