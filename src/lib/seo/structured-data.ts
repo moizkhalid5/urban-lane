@@ -1,5 +1,5 @@
 import { APP_URL } from "@/lib/site";
-import { INSTAGRAM_URL, STORE_PHONE_TEL, TIKTOK_URL } from "@/components/layout/SocialContact";
+import { FACEBOOK_URL, INSTAGRAM_URL, STORE_PHONE_TEL, TIKTOK_URL } from "@/components/layout/SocialContact";
 import { clip, prose } from "@/lib/seo/copy";
 
 /**
@@ -68,7 +68,8 @@ export function organizationLd(settings: ShippingSettings & { storeName: string 
       areaServed: "PK",
       availableLanguage: ["en", "ur"],
     },
-    sameAs: [clean(INSTAGRAM_URL), clean(TIKTOK_URL)],
+    // The shop's own profiles, so search engines and AI assistants know they are the same business.
+    sameAs: [clean(INSTAGRAM_URL), clean(FACEBOOK_URL), clean(TIKTOK_URL)],
     hasMerchantReturnPolicy: returnPolicy,
     hasShippingService: {
       "@type": "ShippingService",
