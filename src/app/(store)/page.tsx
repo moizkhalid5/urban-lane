@@ -16,6 +16,8 @@ import { FeaturedSplit } from "@/components/home/FeaturedSplit";
 import { getFeaturedPickIds } from "@/lib/featured";
 import { getProductsByIds } from "@/lib/queries/product-detail";
 import { getHomepageRail } from "@/lib/rail/queries";
+import { getHomepageRing } from "@/lib/ring/queries";
+import { ProductRing } from "@/components/home/ProductRing";
 import { SalePoster } from "@/components/home/SalePoster";
 import { activeSale } from "@/lib/sale";
 import type { Metadata } from "next";
@@ -85,7 +87,7 @@ const FEATURED_ROWS = [
 export default async function HomePage() {
   const currency = await getActiveCurrency();
 
-  const [featuredRows, newArrivals, outlet, tiles, brands, homepageReviews, rail, sale, settings, leading] = await Promise.all([
+  const [featuredRows, newArrivals, outlet, tiles, brands, homepageReviews, rail, sale, settings, leading, ring] = await Promise.all([
     // Products chosen in Admin → Homepage featured, or else the department's featured products
     getFeaturedPickIds().then((picks) =>
       Promise.all(
@@ -111,6 +113,7 @@ export default async function HomePage() {
     activeSale(),
     getSiteSettings(),
     topBrands(8),
+    getHomepageRing(),
   ]);
 
   // Hanging rail (Admin → Homepage rail), at the place chosen there
@@ -166,6 +169,9 @@ export default async function HomePage() {
       )}
 
       {railAt("after-brands")}
+
+      {/* 3D product ring: models wearing the products, standing round a turntable (Admin → Homepage ring) */}
+      {ring && <ProductRing eyebrow={ring.eyebrow} heading={ring.heading} items={ring.items} currency={currency} />}
 
       {/* Brand film, in line with the other sections */}
       <BrandVideo />

@@ -20,6 +20,7 @@ const items = [
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/rail", label: "Homepage rail" },
   { href: "/admin/featured", label: "Homepage featured" },
+  { href: "/admin/ring", label: "Homepage ring" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
