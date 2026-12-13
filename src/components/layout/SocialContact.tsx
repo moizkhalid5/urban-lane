@@ -11,6 +11,8 @@ export const STORE_PHONE_TEL = "+923325253799"; // international form for tap-to
 /** Opens a WhatsApp chat with the store number, with a greeting already typed. */
 export const WHATSAPP_URL = `https://wa.me/${STORE_PHONE_TEL.replace(/\D/g, "")}?text=${encodeURIComponent("Hi Urban Lane, ")}`;
 export const INSTAGRAM_URL = "https://www.instagram.com/urbanlane.london?stkn=MW54c2RxYnp0d280";
+/** Facebook page (not shown in the shop's header or footer; used in structured data and llms.txt). */
+export const FACEBOOK_URL = "https://www.facebook.com/urbanlane.london";
 
 export function PhoneLink({ className }: { className?: string }) {
   return (
