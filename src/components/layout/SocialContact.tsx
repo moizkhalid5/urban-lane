@@ -13,6 +13,10 @@ export const WHATSAPP_URL = `https://wa.me/${STORE_PHONE_TEL.replace(/\D/g, "")}
 export const INSTAGRAM_URL = "https://www.instagram.com/urbanlane.london?stkn=MW54c2RxYnp0d280";
 /** Facebook page (not shown in the shop's header or footer; used in structured data and llms.txt). */
 export const FACEBOOK_URL = "https://www.facebook.com/urbanlane.london";
+/** More official profiles, also only used in structured data and llms.txt. */
+export const YOUTUBE_URL = "https://www.youtube.com/@Urbanlane";
+export const PINTEREST_URL = "https://www.pinterest.com/urbanlanelondon/";
+export const X_URL = "https://x.com/UrbanlaneLondon";
 
 export function PhoneLink({ className }: { className?: string }) {
   return (

@@ -6,7 +6,7 @@ import { categoryLabel } from "@/lib/seo/copy";
 import { brandProductCounts, indexableCategoryIds } from "@/lib/seo/indexing";
 import { GUIDES } from "@/lib/guides/articles";
 import { plainGuideText } from "@/components/guides/GuideText";
-import { FACEBOOK_URL, INSTAGRAM_URL, STORE_PHONE, TIKTOK_URL } from "@/components/layout/SocialContact";
+import { FACEBOOK_URL, INSTAGRAM_URL, PINTEREST_URL, STORE_PHONE, TIKTOK_URL, X_URL, YOUTUBE_URL } from "@/components/layout/SocialContact";
 
 // Built from the live catalogue and settings on each request (cached by browsers and CDNs for an hour).
 export const dynamic = "force-dynamic";
@@ -80,7 +80,7 @@ export async function GET() {
     "- Sizes: UK sizes; each product page shows the brand's own size chart.",
     `- Contact: phone and WhatsApp ${STORE_PHONE}; ${APP_URL}/contact`,
     "- Wholesale: stock is also sold in bulk to shops across Pakistan.",
-    `- Official profiles: Instagram ${INSTAGRAM_URL.split("?")[0]} · Facebook ${FACEBOOK_URL} · TikTok ${TIKTOK_URL.split("?")[0]}`,
+    `- Official profiles: Instagram ${INSTAGRAM_URL.split("?")[0]} · Facebook ${FACEBOOK_URL} · TikTok ${TIKTOK_URL.split("?")[0]} · YouTube ${YOUTUBE_URL} · Pinterest ${PINTEREST_URL} · X ${X_URL}`,
     "",
     "## Shop",
     "",
