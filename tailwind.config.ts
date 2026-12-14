@@ -21,6 +21,8 @@ const config: Config = {
           DEFAULT: "#e7e7e7",
           soft: "#f1f1f1",
         },
+        // warm off-white behind the journal's highlighted blocks (/guides)
+        paper: "#f6f2ec",
         sale: "#b4232a",
         success: "#1a7f4b",
       },

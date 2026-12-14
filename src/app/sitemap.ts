@@ -25,7 +25,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: APP_URL },
     ...["/brands", "/about", "/contact", "/faq", "/shipping-policy", "/returns", "/guides"].map((path) => ({ url: `${APP_URL}${path}` })),
-    ...GUIDES.map((g) => ({ url: `${APP_URL}/guides/${g.slug}`, lastModified: new Date(`${g.updated}T00:00:00Z`) })),
+    ...GUIDES.map((g) => ({
+      url: `${APP_URL}/guides/${g.slug}`,
+      lastModified: new Date(`${g.updated}T00:00:00Z`),
+      images: [g.cover, ...g.sections.flatMap((s) => (s.photo ? [s.photo] : []))].map((p) => absolute(p.src)),
+    })),
   ];
 
   // Resilient: if the DB is unreachable, still return the static pages (the build never needs a database).

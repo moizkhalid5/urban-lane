@@ -167,6 +167,14 @@
     letter-spacing: 0;
   }
 
+  /* Journal (/guides): magazine-style serif headings, the same Playfair Display file as the Beauty pages
+     (the page wrapper adds the font's variable class). */
+  .journal-serif {
+    font-family: var(--font-beauty-serif), Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
   .beauty-theme .bg-line-soft,
   .beauty-tile {
     background-color: var(--beauty-peach);

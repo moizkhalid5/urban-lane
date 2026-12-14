@@ -172,7 +172,7 @@ export function breadcrumbLd(items: { name: string; href: string }[]) {
 }
 
 /** A buying guide (/guides/…): an article published by the shop itself. */
-export function articleLd(a: { path: string; title: string; description: string; updated: string }) {
+export function articleLd(a: { path: string; title: string; description: string; updated: string; image?: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -185,7 +185,8 @@ export function articleLd(a: { path: string; title: string; description: string;
     inLanguage: "en-PK",
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    image: absolute("/images/og/urbanlane-share-v1.jpg"),
+    // the article's own cover photo (Google shows it beside the result), else the site's share picture
+    image: absolute(a.image ?? "/images/og/urbanlane-share-v1.jpg"),
   };
 }
 
