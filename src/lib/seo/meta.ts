@@ -36,15 +36,27 @@ export const addressOf = (path: string): NonNullable<Metadata["alternates"]> => 
 
 /**
  * Metadata for a plain page (About, FAQ, policies, offers…): title, description, its own address, and a
- * share preview with the site picture unless it has its own.
+ * share preview with the site picture unless it has its own (1200×630). `article` marks a journal article,
+ * so link previews know it's an article and when it was last updated.
  */
-export function pageMetadata(o: { path: string; title: string; description: string; absoluteTitle?: boolean; image?: string; noindex?: boolean }): Metadata {
+export function pageMetadata(o: {
+  path: string;
+  title: string;
+  description: string;
+  absoluteTitle?: boolean;
+  image?: { url: string; width: number; height: number; alt: string };
+  article?: { modified: string; section?: string };
+  noindex?: boolean;
+}): Metadata {
   const shareTitle = o.absoluteTitle ? o.title : `${o.title}${SUFFIX}`;
+  const base = { title: shareTitle, description: o.description, url: o.path, images: [o.image ?? SHARE_IMAGE] };
   return {
     title: o.absoluteTitle ? { absolute: o.title } : o.title,
     description: o.description,
     alternates: addressOf(o.path),
-    openGraph: { title: shareTitle, description: o.description, url: o.path, type: "website", images: [o.image ?? SHARE_IMAGE] },
+    openGraph: o.article
+      ? { ...base, type: "article", modifiedTime: o.article.modified, publishedTime: o.article.modified, section: o.article.section }
+      : { ...base, type: "website" },
     twitter: { card: "summary_large_image", title: shareTitle, description: o.description },
     ...(o.noindex && { robots: { index: false, follow: true } }),
   };
