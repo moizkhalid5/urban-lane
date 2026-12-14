@@ -46,6 +46,12 @@ const CLICK_SLOP = 6;
 /** Under this speed (rad/s) a turn snaps to the nearest product. */
 const SNAP_SPEED = 0.35;
 
+/**
+ * Ring radius in px. Desktop: wide enough for clear gaps between the (tall) models, scaled with the stage
+ * height because the models are, and never wider than the stage allows.
+ */
+const ringRadius = (w: number, h: number, phone: boolean) => (phone ? w * 0.54 : Math.min(w * 0.49, h * 1.45));
+
 type Mode = "rest" | "edge" | "settle" | "drag" | "fling" | "snap";
 
 export function ProductRing({ eyebrow, heading, items, currency, className }: Props) {
@@ -93,7 +99,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
   const render = useCallback(() => {
     const s = m.current;
     const { w, h, phone } = s;
-    const radius = phone ? w * 0.54 : Math.min(w * 0.43, 600);
+    const radius = ringRadius(w, h, phone);
     const lift = phone ? 0.11 : 0.13;
     const shift = phone ? 0 : Math.min(w * 0.17, 250);
     const b = s.blend;
@@ -105,7 +111,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
       const focus = Math.exp(-((th / (step * 0.5)) ** 2)); // only the front one gets bigger
       let x = Math.sin(th) * radius;
       let y = -(1 - d) * h * lift;
-      let k = phone ? 1.08 * (0.58 + 0.25 * d ** 1.5 + 0.34 * focus) : 1.08 * (0.4 + 0.25 * d ** 1.5 + 0.35 * focus);
+      let k = phone ? 1.08 * (0.58 + 0.25 * d ** 1.5 + 0.34 * focus) : 1.08 * (0.485 + 0.25 * d ** 1.5 + 0.3 * focus);
       let blur = Math.max(0, 0.78 - d) * (phone ? 5 : 7);
       let op = 0.22 + 0.78 * d ** 0.9;
       let z = Math.round(d * 1000);
@@ -377,7 +383,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
         kick();
       }
       if (p.drag) {
-        const radius = s.phone ? s.w * 0.54 : Math.min(s.w * 0.43, 600);
+        const radius = ringRadius(s.w, s.h, s.phone);
         s.a = p.a - dx / radius;
         p.samples.push({ x: e.clientX, t: e.timeStamp });
         while (p.samples.length > 2 && e.timeStamp - p.samples[0].t > 100) p.samples.shift();
@@ -412,7 +418,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
     if (!p || p.id !== e.pointerId) return;
     s.press = null;
     if (p.drag) {
-      const radius = s.phone ? s.w * 0.54 : Math.min(s.w * 0.43, 600);
+      const radius = ringRadius(s.w, s.h, s.phone);
       const first = p.samples[0], last = p.samples[p.samples.length - 1];
       const span = Math.max(1, last.t - first.t);
       const cap = s.phone ? 1.5 : 6;
@@ -471,7 +477,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
         <div
           ref={stageRef}
           className={cn(
-            "relative isolate h-[400px] touch-pan-y select-none overflow-hidden transition-opacity duration-500 min-[700px]:h-[clamp(440px,58vh,610px)]",
+            "relative isolate h-[400px] touch-pan-y select-none overflow-hidden transition-opacity duration-500 min-[700px]:h-[clamp(480px,68vh,720px)]",
             ready ? "opacity-100" : "opacity-0",
           )}
           onPointerDown={onPointerDown}
