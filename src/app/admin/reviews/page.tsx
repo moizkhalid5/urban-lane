@@ -51,7 +51,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   const reviews = await prisma.review.findMany({
     where,
     orderBy: tab === "homepage" ? [{ featuredPosition: "asc" }, { reviewedAt: "desc" }] : { createdAt: "desc" },
-    include: { product: { select: { title: true, slug: true } } },
+    include: { product: { select: { title: true, slug: true } }, photos: { orderBy: { position: "asc" }, select: { url: true } } },
     take: 200,
   });
   const featuredOrder = (
@@ -128,6 +128,16 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
                         {r.title && <span className="font-medium">{r.title}</span>}
                       </div>
                       <p className="mt-1 line-clamp-3 text-ink-soft">{r.body}</p>
+                      {r.photos.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {r.photos.map((p, i) => (
+                            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="block h-12 w-12 overflow-hidden rounded bg-line-soft" title={`Photo ${i + 1}: open full size`}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={p.url} alt={`Photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
                       <p className="mt-1 text-xs text-ink-muted">
                         {r.authorName}
                         {r.authorCity && `, ${r.authorCity}`} · {SOURCE_LABELS[r.source] ?? r.source} ·{" "}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import type { PublicReview } from "@/lib/reviews/queries";
@@ -6,7 +7,8 @@ import { SampleBadge } from "./ReviewBits";
 
 /**
  * Homepage "Customer Reviews": the reviews ticked "Show on homepage" in Admin → Reviews (in the admin's
- * order), three across on desktop, two on tablets, one on phones. Hidden when there are none.
+ * order), three across on desktop, two on tablets, one on phones. Hidden when there are none. A review with
+ * photos shows its first photo at the top.
  */
 export function CustomerReviewsCarousel({ reviews }: { reviews: PublicReview[] }) {
   if (reviews.length === 0) return null;
@@ -29,6 +31,11 @@ export function CustomerReviewsCarousel({ reviews }: { reviews: PublicReview[] }
       >
         {reviews.map((r) => (
           <figure key={r.id} className="flex h-full flex-col items-center px-14 text-center lg:px-10">
+            {r.photos[0] && (
+              <span className="relative mb-4 block h-20 w-20 overflow-hidden rounded-full bg-line-soft">
+                <Image src={r.photos[0].url} alt={`Photo from ${r.authorName}'s review`} fill sizes="80px" className="object-cover" />
+              </span>
+            )}
             {r.product ? (
               <Link href={`/products/${r.product.slug}`} className="line-clamp-2 text-base font-semibold hover:underline">
                 {r.product.title}

@@ -626,9 +626,26 @@ model Review {
   reviewedAt       DateTime     @default(now())
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+  photos           ReviewPhoto[]
 
   @@index([productId, status])
   @@index([featured, status])
+}
+
+/// Photos a customer added to their review (the product they received, or them wearing it), shown with the
+/// review once it is approved. Files live in the photos folder (UPLOAD_DIR); created on first use (src/lib/reviews/db.ts).
+model ReviewPhoto {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  /// "/uploads/<file name>"
+  url       String   @db.VarChar(500)
+  width     Int?
+  height    Int?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([reviewId, position])
 }
 
 /// "How was your order?" requests sent after delivery (Admin → Reviews → Ask customers); one row per order.

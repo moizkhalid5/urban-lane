@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { saveReview } from "@/app/actions/reviews";
@@ -19,7 +19,11 @@ export type ReviewEditorData = {
   verifiedPurchase: boolean;
   featured: boolean;
   reviewedAt: string; // yyyy-mm-dd
+  /** photos in order ("/uploads/<file>") */
+  photos: string[];
 };
+
+const MAX_PHOTOS = 8;
 
 /** Admin → Reviews: add a review from customer feedback (WhatsApp, Instagram…) or edit an existing one. */
 export function ReviewEditor({
@@ -39,6 +43,8 @@ export function ReviewEditor({
   const [filter, setFilter] = useState("");
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof ReviewEditorData>(k: K, v: ReviewEditorData[K]) => setD((s) => ({ ...s, [k]: v }));
 
   const options = useMemo(() => {
@@ -48,6 +54,33 @@ export function ReviewEditor({
     const selected = products.find((p) => p.id === d.productId);
     return selected && !list.includes(selected) ? [selected, ...list] : list;
   }, [products, filter, d.productId]);
+
+  async function addPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    setMsg(null);
+    setUploading(true);
+    const added: string[] = [];
+    for (const file of [...files].slice(0, Math.max(0, MAX_PHOTOS - d.photos.length))) {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/upload?purpose=review", { method: "POST", body: form });
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (json.url) added.push(json.url);
+      else setMsg({ ok: false, text: json.error ?? `Couldn't upload ${file.name}.` });
+    }
+    setD((s) => ({ ...s, photos: [...s.photos, ...added].slice(0, MAX_PHOTOS) }));
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  const movePhoto = (i: number, dir: -1 | 1) =>
+    setD((s) => {
+      const j = i + dir;
+      if (j < 0 || j >= s.photos.length) return s;
+      const photos = [...s.photos];
+      [photos[i], photos[j]] = [photos[j], photos[i]];
+      return { ...s, photos };
+    });
 
   function save() {
     setMsg(null);
@@ -133,6 +166,48 @@ export function ReviewEditor({
       </section>
 
       <section className="card space-y-4 p-5">
+        <div>
+          <h2 className="font-medium">Photos</h2>
+          <p className="mt-1 text-xs text-ink-muted">
+            Photos the customer added, or sent you (for example on WhatsApp): the product they received, or them wearing it. Shown with the review on the product
+            page once it is approved. Only use photos the customer is happy to have shown. Remove anything unsuitable before approving.
+          </p>
+        </div>
+        {d.photos.length > 0 && (
+          <ul className="flex flex-wrap gap-3">
+            {d.photos.map((url, i) => (
+              <li key={url} className="w-28">
+                <a href={url} target="_blank" rel="noreferrer" className="block h-28 w-28 overflow-hidden rounded bg-line-soft">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                </a>
+                <div className="mt-1 flex items-center justify-between text-xs">
+                  <span className="flex gap-1">
+                    <button type="button" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label="Move earlier" className="px-1 disabled:opacity-30">
+                      ←
+                    </button>
+                    <button type="button" onClick={() => movePhoto(i, 1)} disabled={i === d.photos.length - 1} aria-label="Move later" className="px-1 disabled:opacity-30">
+                      →
+                    </button>
+                  </span>
+                  <button type="button" onClick={() => set("photos", d.photos.filter((u) => u !== url))} className="text-sale hover:underline">
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {d.photos.length < MAX_PHOTOS && (
+          <label className="btn-secondary inline-flex cursor-pointer">
+            {uploading ? "Uploading…" : "Add photos"}
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} onChange={(e) => addPhotos(e.currentTarget.files)} className="sr-only" />
+          </label>
+        )}
+        {d.photos.length > 0 && <p className="text-xs text-ink-muted">Changes to photos are kept when you save the review.</p>}
+      </section>
+
+      <section className="card space-y-4 p-5">
         <h2 className="font-medium">Publishing</h2>
         <div>
           <label className="label">Status</label>
@@ -149,7 +224,7 @@ export function ReviewEditor({
       </section>
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} disabled={pending} className="btn-primary">
+        <button type="button" onClick={save} disabled={pending || uploading} className="btn-primary">
           {pending ? "Saving…" : "Save review"}
         </button>
         <Link href={returnTo} className="btn-secondary">
