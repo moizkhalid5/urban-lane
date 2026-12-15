@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma";
 
 /**
  * The review tables are created on first use, so the site works whether or not the host's deploy runs
- * migrations. Same SQL as prisma/migrations/20261022120000_reviews and 20261024120000_review_requests.
+ * migrations. Same SQL as prisma/migrations/20261022120000_reviews, 20261024120000_review_requests and
+ * 20261215120000_review_photos.
  */
 const CREATE_REVIEW = `CREATE TABLE IF NOT EXISTS \`Review\` (
     \`id\` VARCHAR(191) NOT NULL,
@@ -57,12 +58,26 @@ const CREATE_REVIEW_REQUEST = `CREATE TABLE IF NOT EXISTS \`ReviewRequest\` (
     CONSTRAINT \`ReviewRequest_orderId_fkey\` FOREIGN KEY (\`orderId\`) REFERENCES \`Order\`(\`id\`) ON DELETE CASCADE ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`;
 
+const CREATE_REVIEW_PHOTO = `CREATE TABLE IF NOT EXISTS \`ReviewPhoto\` (
+    \`id\` VARCHAR(191) NOT NULL,
+    \`reviewId\` VARCHAR(191) NOT NULL,
+    \`url\` VARCHAR(500) NOT NULL,
+    \`width\` INTEGER NULL,
+    \`height\` INTEGER NULL,
+    \`position\` INTEGER NOT NULL DEFAULT 0,
+    \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX \`ReviewPhoto_reviewId_position_idx\`(\`reviewId\`, \`position\`),
+    PRIMARY KEY (\`id\`),
+    CONSTRAINT \`ReviewPhoto_reviewId_fkey\` FOREIGN KEY (\`reviewId\`) REFERENCES \`Review\`(\`id\`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`;
+
 let ready: Promise<void> | null = null;
 
-/** Creates the review, prior-sales and review-request tables if they don't exist yet (once per server process). */
+/** Creates the review, review-photo, prior-sales and review-request tables if they don't exist yet (once per server process). */
 export function ensureReviewTables(): Promise<void> {
   ready ??= (async () => {
     await prisma.$executeRawUnsafe(CREATE_REVIEW);
+    await prisma.$executeRawUnsafe(CREATE_REVIEW_PHOTO);
     await prisma.$executeRawUnsafe(CREATE_SETTINGS);
     await prisma.$executeRawUnsafe(CREATE_PRIOR_SALES);
     await prisma.$executeRawUnsafe(CREATE_REVIEW_REQUEST);

@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { submitReview } from "@/app/actions/reviews";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { MAX_REVIEW_PHOTOS, REVIEW_PHOTO_EDGE, REVIEW_PHOTO_TYPES } from "@/lib/reviews/photo-limits";
 import type { ProductReviews as ProductReviewsData, PublicReview } from "@/lib/reviews/queries";
 import { Star, Stars } from "./Stars";
 import { SampleBadge, formatReviewDate } from "./ReviewBits";
+import { ReviewPhotoViewer, photoAlt, photosOf } from "./ReviewPhotoViewer";
 
 type Sort = "newest" | "highest" | "lowest";
 
-/** Product page review section: summary, star breakdown, review list with sorting, and "Write a review". */
+/**
+ * Product page review section: summary, star breakdown, customers' photos, review list with sorting, and
+ * "Write a review" (with up to MAX_REVIEW_PHOTOS photos).
+ */
 export function ProductReviews({ productId, data }: { productId: string; data: ProductReviewsData }) {
   const [sort, setSort] = useState<Sort>("newest");
   const [shown, setShown] = useState(6);
@@ -22,6 +27,12 @@ export function ProductReviews({ productId, data }: { productId: string; data: P
   }, [data.reviews, sort]);
 
   const total = data.summary.count;
+  const photos = useMemo(() => photosOf(sorted), [sorted]);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const openPhoto = (review: PublicReview, url: string) => {
+    const i = photos.findIndex((p) => p.review.id === review.id && p.url === url);
+    if (i >= 0) setViewing(i);
+  };
 
   return (
     <section id="reviews" className="mt-20 scroll-mt-28 border-t border-line pt-12">
@@ -66,6 +77,19 @@ export function ProductReviews({ productId, data }: { productId: string; data: P
             </ul>
           </div>
 
+          {photos.length > 0 && (
+            <div className="mt-8">
+              <h3 className="text-sm font-medium">Photos from customers</h3>
+              <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {photos.map((p, i) => (
+                  <li key={`${p.review.id}-${p.url}`} className="shrink-0">
+                    <PhotoThumb url={p.url} alt={photoAlt(p.review)} size="h-20 w-20 md:h-24 md:w-24" onClick={() => setViewing(i)} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-muted">
               Showing {Math.min(shown, total)} of {total} {total === 1 ? "review" : "reviews"}
@@ -82,7 +106,7 @@ export function ProductReviews({ productId, data }: { productId: string; data: P
 
           <ul className="mt-4 divide-y divide-line">
             {sorted.slice(0, shown).map((r) => (
-              <ReviewItem key={r.id} review={r} />
+              <ReviewItem key={r.id} review={r} onPhoto={(url) => openPhoto(r, url)} />
             ))}
           </ul>
           {shown < total && (
@@ -94,11 +118,21 @@ export function ProductReviews({ productId, data }: { productId: string; data: P
           )}
         </>
       )}
+
+      {viewing != null && <ReviewPhotoViewer photos={photos} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
     </section>
   );
 }
 
-function ReviewItem({ review: r }: { review: PublicReview }) {
+function PhotoThumb({ url, alt, size, onClick }: { url: string; alt: string; size: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={`${alt}: view larger`} className={`relative block overflow-hidden rounded bg-line-soft ring-1 ring-line ${size}`}>
+      <Image src={url} alt={alt} fill sizes="96px" className="object-cover transition-transform duration-300 hover:scale-105" />
+    </button>
+  );
+}
+
+function ReviewItem({ review: r, onPhoto }: { review: PublicReview; onPhoto: (url: string) => void }) {
   return (
     <li className="py-6">
       <div className="flex items-start justify-between gap-4">
@@ -124,8 +158,41 @@ function ReviewItem({ review: r }: { review: PublicReview }) {
         {r.title && <p className="text-sm font-medium">{r.title}</p>}
       </div>
       {r.body && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{r.body}</p>}
+      {r.photos.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {r.photos.map((p) => (
+            <li key={p.url}>
+              <PhotoThumb url={p.url} alt={photoAlt(r)} size="h-20 w-20" onClick={() => onPhoto(p.url)} />
+            </li>
+          ))}
+        </ul>
+      )}
     </li>
   );
+}
+
+type Picked = { id: number; blob: Blob; preview: string };
+
+/**
+ * Shrinks a photo in the browser before it is sent (longest side REVIEW_PHOTO_EDGE, JPEG), so a 5 MB phone
+ * photo goes up as about 300 KB, quickly even on mobile data. If the browser can't read it, the original is
+ * sent and the server deals with it.
+ */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, REVIEW_PHOTO_EDGE / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+    if (blob && blob.size < file.size) return blob;
+  } catch {
+    // fall through: send the original
+  }
+  return file;
 }
 
 function ReviewForm({ productId, onClose }: { productId: string; onClose: () => void }) {
@@ -133,22 +200,56 @@ function ReviewForm({ productId, onClose }: { productId: string; onClose: () => 
   const [hover, setHover] = useState(0);
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [picked, setPicked] = useState<Picked[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const nextId = useRef(1);
+  const previews = useRef<string[]>([]);
+
+  // Free the photo previews when the form goes away
+  useEffect(() => () => previews.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  async function addPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    const room = MAX_REVIEW_PHOTOS - picked.length;
+    const list = [...files].slice(0, Math.max(0, room));
+    setResult(files.length > room ? { ok: false, text: `You can add up to ${MAX_REVIEW_PHOTOS} photos.` } : null);
+    setPreparing(true);
+    const added: Picked[] = [];
+    for (const f of list) {
+      const blob = await shrinkPhoto(f);
+      const preview = URL.createObjectURL(blob);
+      previews.current.push(preview);
+      added.push({ id: nextId.current++, blob, preview });
+    }
+    setPicked((p) => [...p, ...added].slice(0, MAX_REVIEW_PHOTOS));
+    setPreparing(false);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function removePhoto(id: number) {
+    setPicked((p) => p.filter((x) => x.id !== id));
+  }
 
   function submit(form: HTMLFormElement) {
-    const f = new FormData(form);
+    const fd = new FormData(form);
+    fd.delete("photo-picker");
+    fd.set("productId", productId);
+    fd.set("rating", String(rating));
+    picked.forEach((p, i) => fd.append("photos", p.blob, `photo-${i + 1}.${p.blob.type === "image/png" ? "png" : p.blob.type === "image/webp" ? "webp" : "jpg"}`));
     start(async () => {
-      const res = await submitReview({
-        productId,
-        rating,
-        authorName: f.get("authorName"),
-        authorCity: f.get("authorCity"),
-        email: f.get("email"),
-        title: f.get("title"),
-        body: f.get("body"),
-        website: f.get("website"),
-      });
-      setResult({ ok: res.ok, text: res.message ?? (res.ok ? "Thank you!" : "Something went wrong.") });
-      if (res.ok) form.reset();
+      try {
+        const res = await fetch("/api/reviews", { method: "POST", body: fd });
+        const json = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+        const ok = !!json?.ok;
+        setResult({ ok, text: json?.message ?? (ok ? "Thank you!" : res.status === 413 ? "The photos are too large. Please try fewer or smaller photos." : "Something went wrong. Please try again.") });
+        if (ok) {
+          form.reset();
+          setPicked([]);
+        }
+      } catch {
+        setResult({ ok: false, text: "Your review couldn't be sent. Please check your connection and try again." });
+      }
     });
   }
 
@@ -198,11 +299,51 @@ function ReviewForm({ productId, onClose }: { productId: string; onClose: () => 
         </label>
         <textarea id="review-body" name="body" rows={4} required minLength={10} maxLength={2000} className="input" />
       </div>
+
+      <div className="sm:col-span-2">
+        <p className="label">Photos (optional)</p>
+        <p className="text-xs text-ink-muted">
+          Show the product you received, or yourself wearing it. Up to {MAX_REVIEW_PHOTOS} photos. They are shown publicly with your review once it has been checked.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {picked.map((p, i) => (
+            <div key={p.id} className="relative h-20 w-20 overflow-hidden rounded bg-line-soft">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.preview} alt={`Your photo ${i + 1}`} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => removePhoto(p.id)}
+                aria-label={`Remove photo ${i + 1}`}
+                className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm leading-none text-white hover:bg-black/80"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {picked.length < MAX_REVIEW_PHOTOS && (
+            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded border border-dashed border-line text-xs text-ink-muted transition-colors hover:border-ink hover:text-ink">
+              <CameraIcon />
+              {preparing ? "Adding…" : "Add photos"}
+              <input
+                ref={fileRef}
+                name="photo-picker"
+                type="file"
+                accept={REVIEW_PHOTO_TYPES.join(",")}
+                multiple
+                disabled={preparing}
+                onChange={(e) => addPhotos(e.currentTarget.files)}
+                className="sr-only"
+              />
+            </label>
+          )}
+        </div>
+      </div>
+
       {/* honeypot for bots; hidden from people */}
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? "Sending…" : "Submit review"}
+        <button type="submit" disabled={pending || preparing} className="btn-primary">
+          {pending ? (picked.length ? "Sending photos…" : "Sending…") : "Submit review"}
         </button>
         <button type="button" onClick={onClose} className="text-sm text-ink-muted underline">
           Cancel
@@ -210,6 +351,15 @@ function ReviewForm({ productId, onClose }: { productId: string; onClose: () => 
         {result && !result.ok && <p className="text-sm text-sale">{result.text}</p>}
       </div>
     </form>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 8h3l1.6-2.4A1.5 1.5 0 0 1 9.9 5h4.2a1.5 1.5 0 0 1 1.3.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
   );
 }
 

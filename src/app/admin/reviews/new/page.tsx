@@ -38,6 +38,7 @@ export default async function NewReviewPage({ searchParams }: { searchParams: Pr
           verifiedPurchase: true,
           featured: false,
           reviewedAt: new Date().toISOString().slice(0, 10),
+          photos: [],
         }}
       />
     </div>

@@ -88,12 +88,13 @@ export const MIME_TYPES: Record<string, string> = {
   ".avif": "image/avif",
 };
 
-function safeName(originalName: string): string {
+/** `prefix` (letters and "-" only) marks a kind of file, e.g. "review-" for photos customers add to reviews. */
+function safeName(originalName: string, prefix = ""): string {
   const ext = path.extname(originalName).toLowerCase().replace(/[^.a-z0-9]/g, "") || ".bin";
-  return `${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
+  return `${prefix.replace(/[^a-z-]/g, "")}${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
 }
 
-async function saveLocal(file: Buffer, originalName: string): Promise<SavedFile> {
+async function saveLocal(file: Buffer, originalName: string, prefix?: string): Promise<SavedFile> {
   const dir = uploadDir();
   if (!dir) {
     throw new UploadFolderError("Photos can't be uploaded yet: the UPLOAD_DIR environment variable isn't set in hPanel.");
@@ -101,7 +102,7 @@ async function saveLocal(file: Buffer, originalName: string): Promise<SavedFile>
   if (IS_PRODUCTION && isInsideApp(dir)) {
     throw new UploadFolderError(`Photos can't be uploaded: UPLOAD_DIR (${dir}) is inside the website's deployment folder, which every redeploy deletes. Set it to a folder outside it.`);
   }
-  const key = safeName(originalName);
+  const key = safeName(originalName, prefix);
   try {
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, key), file);
@@ -131,7 +132,7 @@ async function saveS3(): Promise<SavedFile> {
   throw new Error("S3/R2 storage not yet implemented — add credentials and adapter.");
 }
 
-export async function saveFile(file: Buffer, originalName: string): Promise<SavedFile> {
+export async function saveFile(file: Buffer, originalName: string, options: { prefix?: string } = {}): Promise<SavedFile> {
   switch ((process.env.IMAGE_STORAGE || "local").toLowerCase()) {
     case "cloudinary":
       return saveCloudinary();
@@ -139,7 +140,7 @@ export async function saveFile(file: Buffer, originalName: string): Promise<Save
     case "r2":
       return saveS3();
     default:
-      return saveLocal(file, originalName);
+      return saveLocal(file, originalName, options.prefix);
   }
 }
 

@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser, requireAdmin, requireStaff } from "@/lib/auth/guards";
+import { requireAdmin, requireStaff } from "@/lib/auth/guards";
 import { logAudit } from "@/lib/audit";
-import { ensureReviewTables, getReviewSettings } from "@/lib/reviews/db";
+import { ensureReviewTables } from "@/lib/reviews/db";
 import { prepareImport } from "@/lib/reviews/import";
+import { deleteReviewPhotoFiles } from "@/lib/reviews/photos";
+import { submitCustomerReview } from "@/lib/reviews/submit";
 
 export type ReviewResult = { ok: boolean; message?: string; id?: string };
 
@@ -20,63 +22,10 @@ function revalidateReviews(productSlug?: string | null) {
 }
 
 // ── Customers: write a review on the product page ──────────────────────────
-
-const customerSchema = z.object({
-  productId: z.string().min(1),
-  authorName: z.string().trim().min(2, "Please enter your name.").max(60),
-  authorCity: z.string().trim().max(60).optional().default(""),
-  email: z.string().trim().email("Please enter a valid email.").max(191),
-  rating: z.coerce.number().int().min(1, "Please choose a star rating.").max(5),
-  title: z.string().trim().max(120).optional().default(""),
-  body: z.string().trim().min(10, "Please write at least a few words.").max(2000),
-  website: z.string().optional().default(""), // honeypot: left empty by people, filled by bots
-});
+// The product page form now posts to /api/reviews (so photos can come with it); this stays for text-only use.
 
 export async function submitReview(input: unknown): Promise<ReviewResult> {
-  const parsed = customerSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the form." };
-  const d = parsed.data;
-  if (d.website) return { ok: true, message: "Thank you!" }; // bot: pretend it worked
-
-  const settings = await getReviewSettings();
-  if (!settings.allowCustomerReviews) return { ok: false, message: "Reviews are closed at the moment." };
-
-  await ensureReviewTables();
-  const product = await prisma.product.findFirst({ where: { id: d.productId, status: "ACTIVE" }, select: { id: true, slug: true } });
-  if (!product) return { ok: false, message: "Product not found." };
-
-  const email = d.email.toLowerCase();
-  const user = await getCurrentUser();
-  const already = await prisma.review.count({
-    where: { productId: product.id, OR: [{ email }, ...(user ? [{ userId: user.id }] : [])] },
-  });
-  if (already > 0) return { ok: false, message: "You've already reviewed this product. Thank you!" };
-
-  // "Verified buyer" when an order for this product exists under this email or account.
-  const bought = await prisma.orderItem.count({
-    where: { productId: product.id, order: { OR: [{ email }, ...(user ? [{ userId: user.id }] : [])] } },
-  });
-
-  await prisma.review.create({
-    data: {
-      productId: product.id,
-      authorName: d.authorName,
-      authorCity: d.authorCity || null,
-      email,
-      userId: user?.id ?? null,
-      rating: d.rating,
-      title: d.title || null,
-      body: d.body,
-      source: "WEBSITE",
-      status: settings.autoApprove ? "APPROVED" : "PENDING",
-      verifiedPurchase: bought > 0,
-    },
-  });
-  revalidateReviews(product.slug);
-  return {
-    ok: true,
-    message: settings.autoApprove ? "Thank you! Your review is now live." : "Thank you! Your review will appear once it has been checked.",
-  };
+  return submitCustomerReview(input);
 }
 
 // ── Admin: add / edit / moderate ───────────────────────────────────────────
@@ -93,6 +42,8 @@ const adminSchema = z.object({
   verifiedPurchase: z.boolean(),
   featured: z.boolean(),
   reviewedAt: z.string().optional().default(""), // yyyy-mm-dd
+  /** the review's photos in order ("/uploads/<file>"); left out = photos unchanged */
+  photos: z.array(z.string().regex(/^\/uploads\/[\w.-]+$/, "Invalid photo.")).max(8, "Up to 8 photos per review.").optional(),
 });
 
 function parseDate(s: string): Date {
@@ -115,7 +66,9 @@ export async function saveReview(id: string | null, input: unknown): Promise<Rev
   const product = d.productId ? await prisma.product.findUnique({ where: { id: d.productId }, select: { id: true, slug: true } }) : null;
   if (d.productId && !product) return { ok: false, message: "That product no longer exists." };
 
-  const existing = id ? await prisma.review.findUnique({ where: { id }, include: { product: { select: { slug: true } } } }) : null;
+  const existing = id
+    ? await prisma.review.findUnique({ where: { id }, include: { product: { select: { slug: true } }, photos: { select: { id: true, url: true } } } })
+    : null;
   if (id && !existing) return { ok: false, message: "Review not found." };
 
   const data = {
@@ -133,9 +86,25 @@ export async function saveReview(id: string | null, input: unknown): Promise<Rev
     ...(d.featured && !existing?.featured ? { featuredPosition: await nextFeaturedPosition() } : {}),
   };
 
+  // Photos: drop the ones taken out, add new ones, keep the order given
+  const urls = d.photos ? [...new Set(d.photos)] : null;
+  const removed = urls && existing ? existing.photos.filter((p) => !urls.includes(p.url)) : [];
+  const photoOps = urls
+    ? {
+        photos: {
+          ...(existing && { deleteMany: { id: { in: removed.map((p) => p.id) } } }),
+          create: urls.filter((u) => !existing?.photos.some((p) => p.url === u)).map((url) => ({ url, position: urls.indexOf(url) })),
+          ...(existing && {
+            update: existing.photos.filter((p) => urls.includes(p.url)).map((p) => ({ where: { id: p.id }, data: { position: urls.indexOf(p.url) } })),
+          }),
+        },
+      }
+    : {};
+
   const saved = existing
-    ? await prisma.review.update({ where: { id: existing.id }, data })
-    : await prisma.review.create({ data });
+    ? await prisma.review.update({ where: { id: existing.id }, data: { ...data, ...photoOps } })
+    : await prisma.review.create({ data: { ...data, ...photoOps } });
+  await deleteReviewPhotoFiles(removed.map((p) => p.url));
   await logAudit(user.id, existing ? "review.update" : "review.create", "Review", saved.id);
   revalidateReviews(product?.slug);
   if (existing?.product?.slug && existing.product.slug !== product?.slug) revalidatePath(`/products/${existing.product.slug}`);
@@ -185,7 +154,8 @@ export async function moveFeaturedReview(id: string, direction: -1 | 1): Promise
 export async function deleteReview(id: string): Promise<ReviewResult> {
   const user = await requireStaff();
   await ensureReviewTables();
-  const r = await prisma.review.delete({ where: { id }, include: { product: { select: { slug: true } } } });
+  const r = await prisma.review.delete({ where: { id }, include: { product: { select: { slug: true } }, photos: { select: { url: true } } } });
+  await deleteReviewPhotoFiles(r.photos.map((p) => p.url));
   await logAudit(user.id, "review.delete", "Review", id);
   revalidateReviews(r.product?.slug);
   return { ok: true };

@@ -3,10 +3,12 @@ import { auth } from "@/auth";
 import { saveFile, ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, UploadFolderError } from "@/lib/storage";
 import { optimizeImageUpload } from "@/lib/storage/optimize-image";
 import { prepareRailImage } from "@/lib/storage/rail-image";
+import { ReviewPhotoError, saveReviewPhotos } from "@/lib/reviews/photos";
 
 /**
  * Staff-only image upload. Compresses the photo, saves it, and returns { url } for the product editor.
  * With ?purpose=rail (Admin → Homepage rail) the photo's plain background is also made transparent.
+ * With ?purpose=review (Admin → Reviews) it is saved like a customer's review photo (hidden location data removed).
  */
 export async function POST(req: Request) {
   const session = await auth();
@@ -26,8 +28,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `File too large (max ${MAX_IMAGE_BYTES / 1024 / 1024}MB)` }, { status: 413 });
   }
 
+  const purpose = new URL(req.url).searchParams.get("purpose");
+  if (purpose === "review") {
+    try {
+      const [saved] = await saveReviewPhotos([file]);
+      return NextResponse.json(saved);
+    } catch (err) {
+      const message = err instanceof ReviewPhotoError ? err.message : "Couldn't save the photo. Please try again.";
+      return NextResponse.json({ error: message }, { status: err instanceof ReviewPhotoError ? 400 : 500 });
+    }
+  }
+
   const original = Buffer.from(await file.arrayBuffer());
-  const rail = new URL(req.url).searchParams.get("purpose") === "rail";
+  const rail = purpose === "rail";
   let image: { buffer: Buffer; name: string; removed?: boolean };
   try {
     image = rail ? await prepareRailImage(original, file.name) : await optimizeImageUpload(original, file.name);

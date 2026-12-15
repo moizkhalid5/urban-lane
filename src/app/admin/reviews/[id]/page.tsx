@@ -21,7 +21,7 @@ export default async function EditReviewPage({
   const { id } = await params;
   const returnTo = safeBack((await searchParams).back);
   const [review, products] = await Promise.all([
-    prisma.review.findUnique({ where: { id } }),
+    prisma.review.findUnique({ where: { id }, include: { photos: { orderBy: { position: "asc" }, select: { url: true } } } }),
     prisma.product.findMany({ where: { status: { not: "ARCHIVED" } }, select: { id: true, title: true }, orderBy: { title: "asc" } }),
   ]);
   if (!review) notFound();
@@ -54,6 +54,7 @@ export default async function EditReviewPage({
           verifiedPurchase: review.verifiedPurchase,
           featured: review.featured,
           reviewedAt: review.reviewedAt.toISOString().slice(0, 10),
+          photos: review.photos.map((p) => p.url),
         }}
       />
     </div>

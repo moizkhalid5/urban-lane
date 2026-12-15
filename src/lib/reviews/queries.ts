@@ -15,7 +15,14 @@ export type PublicReview = {
   isSample: boolean;
   reviewedAt: string; // ISO
   product: { title: string; slug: string } | null;
+  /** photos the customer added ("/uploads/<file>"), in order */
+  photos: ReviewPhotoData[];
 };
+
+export type ReviewPhotoData = { url: string; width: number | null; height: number | null };
+
+/** Prisma include for a review's photos, in order. */
+const photosInclude = { photos: { orderBy: { position: "asc" as const }, select: { url: true, width: true, height: true } } };
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -80,6 +87,7 @@ function toPublic(r: {
   isSample: boolean;
   reviewedAt: Date;
   product?: { title: string; slug: string } | null;
+  photos?: ReviewPhotoData[];
 }): PublicReview {
   return {
     id: r.id,
@@ -92,6 +100,7 @@ function toPublic(r: {
     isSample: r.isSample,
     reviewedAt: r.reviewedAt.toISOString(),
     product: r.product ?? null,
+    photos: r.photos ?? [],
   };
 }
 
@@ -126,6 +135,7 @@ export async function getProductReviews(productId: string, salesCount: number): 
     const rows = await prisma.review.findMany({
       where: { ...visibleReviewWhere(), productId },
       orderBy: { reviewedAt: "desc" },
+      include: photosInclude,
       take: 200,
     });
     if (rows.length === 0) return empty;
@@ -154,7 +164,7 @@ export async function getProductReviews(productId: string, salesCount: number): 
 export async function getHomepageReviews(limit = 15): Promise<PublicReview[]> {
   try {
     await ensureReviewTables();
-    const include = { product: { select: { title: true, slug: true } } };
+    const include = { product: { select: { title: true, slug: true } }, ...photosInclude };
     const featured = await prisma.review.findMany({
       where: { ...visibleReviewWhere(), featured: true },
       orderBy: [{ featuredPosition: "asc" }, { reviewedAt: "desc" }],
