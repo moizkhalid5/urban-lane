@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Price } from "@/components/ui/Price";
 import { discountPercent, formatMoney, type DisplayCurrency } from "@/lib/money";
 import { cutOutFigure, ringPhotoSrc, whenIdle } from "@/lib/ring/cutout";
@@ -39,6 +39,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Below this stage width the ring uses its phone layout. */
 const PHONE_BELOW = 700;
+/** Phones show only the first products (in the admin's order), so each one has clear space either side. */
+const PHONE_MAX = 10;
 /** The left and right 15% of the stage turn the ring (desktop). */
 const EDGE = 0.15;
 /** A press that moves less than this is a click, not a drag. */
@@ -48,13 +50,16 @@ const SNAP_SPEED = 0.35;
 
 /**
  * Ring radius in px. Desktop: wide enough for clear gaps between the (tall) models, scaled with the stage
- * height because the models are, and never wider than the stage allows.
+ * height because the models are, and never wider than the stage allows. Phones: wide enough that the front
+ * product's neighbours stand clear of it, with the next ones just peeking in at the edges.
  */
-const ringRadius = (w: number, h: number, phone: boolean) => (phone ? w * 0.54 : Math.min(w * 0.49, h * 1.45));
+const ringRadius = (w: number, h: number, phone: boolean) => (phone ? w * 0.64 : Math.min(w * 0.49, h * 1.45));
 
 type Mode = "rest" | "edge" | "settle" | "drag" | "fling" | "snap";
 
-export function ProductRing({ eyebrow, heading, items, currency, className }: Props) {
+export function ProductRing({ eyebrow, heading, items: allItems, currency, className }: Props) {
+  const [isPhone, setIsPhone] = useState(false);
+  const items = useMemo(() => (isPhone ? allItems.slice(0, PHONE_MAX) : allItems), [allItems, isPhone]);
   const n = items.length;
   const step = TAU / n;
 
@@ -69,7 +74,6 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
   const [edge, setEdge] = useState<-1 | 0 | 1>(0);
   const [cut, setCut] = useState<Record<number, string>>({});
   const [ready, setReady] = useState(false);
-  const [isPhone, setIsPhone] = useState(false);
 
   // Everything the loop reads and writes, outside React state
   const m = useRef({
@@ -111,7 +115,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
       const focus = Math.exp(-((th / (step * 0.5)) ** 2)); // only the front one gets bigger
       let x = Math.sin(th) * radius;
       let y = -(1 - d) * h * lift;
-      let k = phone ? 1.08 * (0.58 + 0.25 * d ** 1.5 + 0.34 * focus) : 1.08 * (0.485 + 0.25 * d ** 1.5 + 0.3 * focus);
+      let k = phone ? 1.08 * (0.52 + 0.25 * d ** 1.5 + 0.3 * focus) : 1.08 * (0.485 + 0.25 * d ** 1.5 + 0.3 * focus);
       let blur = Math.max(0, 0.78 - d) * (phone ? 5 : 7);
       let op = 0.22 + 0.78 * d ** 0.9;
       let z = Math.round(d * 1000);
@@ -258,6 +262,20 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
     [close, kick, n, step],
   );
 
+  // ---- a different number of products (phone <-> desktop): start again from the first, closed ----
+  useEffect(() => {
+    const s = m.current;
+    s.a = s.target = s.v = 0;
+    s.mode = "rest";
+    s.open = -1;
+    s.blend = s.blendTarget = 0;
+    s.front = 0;
+    setFront(0);
+    setOpenIdx(null);
+    itemRefs.current.length = n;
+    render();
+  }, [n, render]);
+
   // ---- size, motion preference, visibility ----
   useEffect(() => {
     const s = m.current;
@@ -336,6 +354,7 @@ export function ProductRing({ eyebrow, heading, items, currency, className }: Pr
       io.disconnect();
       cancelIdle?.();
       made.forEach((u) => URL.revokeObjectURL(u));
+      setCut({});
     };
   }, [items, n]);
 
