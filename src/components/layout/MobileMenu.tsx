@@ -48,8 +48,9 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
     <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="absolute inset-0 flex animate-drawer-in flex-col overflow-hidden bg-paper sm:right-auto sm:w-[420px]">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-white px-4">
-          <span style={{ color: LOGO_COLOUR }}>
+        {/* logo centred, close button on the right */}
+        <div className="relative flex h-14 shrink-0 items-center justify-end border-b border-line bg-white px-4">
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ color: LOGO_COLOUR }}>
             <Logo className="h-5" />
             <span className="sr-only">Urban Lane</span>
           </span>
