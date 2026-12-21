@@ -42,6 +42,19 @@ const LETTER_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const INTIMATE = /lingerie|underwear|nightwear|loungewear|pyjama|socks|bras|knickers|briefs|boxers|trunks|swim/;
 /** The same, for products not filed under such a category. */
 const INTIMATE_TITLE = /\b(bras?|briefs|knickers|thongs?|boxers|trunks|socks|pyjamas?|lingerie|underwear|nightwear|swim\w*)\b/i;
+/** Words that say nothing about what a product is. */
+const NAME_STOP = new Set(["and", "the", "other", "for", "with", "set", "sets", "fit", "yrs", "all"]);
+/** Singular, lower-case words: "Polo's" → "polo", "Dresses" → "dress", "Hoodies" → "hoodie", "T-Shirts" → "tshirt". */
+const stem = (w: string) => w.replace(/'s$/, "").replace(/sses$/, "ss").replace(/ies$/, "ie").replace(/([^s])s$/, "$1");
+const wordsOf = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/t-shirt/g, "tshirt")
+    .split(/[^a-z']+/)
+    .map((w) => stem(w.replace(/^'+|'+$/g, "")))
+    .filter((w) => w.length > 2);
+const nameKeys = (name: string) => wordsOf(name).filter((w) => !NAME_STOP.has(w));
+const titleKeys = (title: string) => wordsOf(title);
 /** How many brands a department lists under "Top labels". */
 const TOP_LABELS = 8;
 
@@ -127,37 +140,53 @@ export const getNavTree = unstable_cache(
 
     // Underwear, lingerie and nightwear aren't used as a department's main photo (the phone menu's tiles).
     const intimate = new Set(categories.filter((c) => INTIMATE.test(c.slug)).map((c) => c.id));
-    const childrenOf = (id: string) => categories.filter((c) => c.parentId === id && c.showInNav && nonEmpty.has(c.id));
+    // In-stock products with a photo, per category (including sub-categories).
+    const photoPool = (id: string) => (productsIn.get(id) ?? []).filter((p) => p.image);
+    // The menu only lists a category it can show truthfully: one with something in stock and a photo of it
+    // (or a photo the admin set). Sold-out categories drop out of the menu and come back when restocked.
+    const shownIn = (id: string) =>
+      categories.filter((c) => c.parentId === id && c.showInNav && nonEmpty.has(c.id) && (!!c.image || photoPool(c.id).length > 0));
 
     const items: NavItem[] = categories
       .filter((c) => c.level === 0 && c.showInNav)
       .map((root) => {
         const products = root.isVirtual && root.slug === "outlet" ? outlet : (productsIn.get(root.id) ?? []);
-        // One photo per category, avoiding a product already shown elsewhere in this department.
+        // One photo per category, always of a product in that category: products whose name matches the
+        // category ("Sunglasses" → "… aviator sunglasses") first, so a product filed in the wrong place isn't
+        // its picture; then a product not already shown elsewhere in this department.
         const used = new Set<string>();
-        const photo = (cat: { id: string; image: string | null }, pool = productsIn.get(cat.id) ?? []) => {
+        // A group with sub-categories (Tops) may use any of its products rather than repeat a sub-category's
+        // photo: they are filed under a more exact sub-category, so they are tops whatever their name says.
+        const photo = (cat: { id: string; name: string; image: string | null }, isGroup = false) => {
           if (cat.image) return cat.image;
-          const withPhoto = pool.filter((p) => p.image);
-          const pick = withPhoto.find((p) => !used.has(p.id)) ?? withPhoto[0];
+          const pool = photoPool(cat.id);
+          const keys = nameKeys(cat.name);
+          const matches = pool.filter((p) => keys.length > 0 && titleKeys(p.title).some((w) => keys.includes(w)));
+          const pick =
+            matches.find((p) => !used.has(p.id)) ??
+            (matches.length && !isGroup ? undefined : pool.find((p) => !used.has(p.id))) ??
+            matches[0] ??
+            pool[0];
           if (!pick) return null;
           used.add(pick.id);
           return pick.image;
         };
 
-        const columns: NavColumn[] = childrenOf(root.id).map((col) => {
-          const image = photo(col);
+        const columns: NavColumn[] = shownIn(root.id).map((col) => {
+          // Sub-categories first (their pools are smaller), so the group's own photo can be a different product.
+          const children = shownIn(col.id).map((leaf) => ({
+            name: leaf.name,
+            slug: leaf.slug,
+            href: collectionHref(leaf.slug),
+            image: photo(leaf),
+          }));
           return {
             name: col.name,
             slug: col.slug,
             href: collectionHref(col.slug),
-            image,
+            image: photo(col, children.length > 0),
             description: col.description,
-            children: childrenOf(col.id).map((leaf) => ({
-              name: leaf.name,
-              slug: leaf.slug,
-              href: collectionHref(leaf.slug),
-              image: photo(leaf) ?? image,
-            })),
+            children,
           };
         });
 
