@@ -18,7 +18,7 @@ const items = [
   { href: "/admin/stock-value", label: "Stock value", adminOnly: true },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/reviews", label: "Reviews" },
-  { href: "/admin/featured", label: "Homepage featured" },
+  { href: "/admin/featured", label: "Homepage products" },
   { href: "/admin/ring", label: "Homepage ring" },
   { href: "/admin/settings", label: "Settings" },
 ];

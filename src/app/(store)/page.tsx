@@ -57,7 +57,7 @@ function SectionHeading({ title, href, cta }: { title: string; href?: string; ct
 }
 
 // "Featured": one half-photo, half-products row per department (photos: public/images/featured; products:
-// Admin → Homepage featured).
+// Admin → Homepage products).
 const FEATURED_ROWS = [
   {
     slug: "men",
@@ -85,19 +85,20 @@ const FEATURED_ROWS = [
 export default async function HomePage() {
   const currency = await getActiveCurrency();
 
+  // Products chosen in Admin → Homepage products for each section. The homepage never shows a sold-out or
+  // hidden product: chosen ones are skipped, and a section whose chosen products are all unavailable (or with
+  // none chosen) fills itself with in-stock products.
+  const picksPromise = getFeaturedPickIds();
+  const section = async (slug: string, auto: () => ReturnType<typeof listProducts>) => {
+    const ids = (await picksPromise)[slug] ?? [];
+    const chosen = ids.length ? (await getProductsByIds(ids)).filter((p) => p.inStock) : [];
+    return chosen.length ? { products: chosen } : auto();
+  };
+
   const [featuredRows, newArrivals, outlet, tiles, brands, homepageReviews, sale, settings, leading, ring] = await Promise.all([
-    // Products chosen in Admin → Homepage featured, or else the department's featured products
-    getFeaturedPickIds().then((picks) =>
-      Promise.all(
-        FEATURED_ROWS.map(async (r) =>
-          picks[r.slug]?.length
-            ? { products: (await getProductsByIds(picks[r.slug])).filter((p) => p.inStock) }
-            : listProducts({ categorySlug: r.slug, sort: "featured", pageSize: 8 }),
-        ),
-      ),
-    ),
-    listProducts({ sort: "latest", pageSize: 8 }),
-    listProducts({ saleOnly: true, pageSize: 4 }),
+    Promise.all(FEATURED_ROWS.map((r) => section(r.slug, () => listProducts({ categorySlug: r.slug, sort: "featured", pageSize: 8, inStockOnly: true })))),
+    section("new-arrivals", () => listProducts({ sort: "latest", pageSize: 8, inStockOnly: true })),
+    section("outlet", () => listProducts({ saleOnly: true, pageSize: 4, inStockOnly: true })),
     prisma.category.findMany({
       // Menu departments only; seasonal collections (e.g. Winter) are reached from banners. Jewellery stays in
       // the menu but not in these tiles.
@@ -173,13 +174,15 @@ export default async function HomePage() {
       {/* Winter Collection banner, full width (lib/collection-heroes.ts) */}
       <WideBanner banner={HOME_WINTER} />
 
-      {/* New arrivals */}
-      <section className="container-site py-6">
-        <SectionHeading title="New arrivals" href="/collections/women" />
-        <ProductGrid products={newArrivals.products} currency={currency} />
-      </section>
+      {/* New arrivals (Admin → Homepage products, or else the newest in-stock products) */}
+      {newArrivals.products.length > 0 && (
+        <section className="container-site py-6">
+          <SectionHeading title="New arrivals" href="/collections/women" />
+          <ProductGrid products={newArrivals.products} currency={currency} />
+        </section>
+      )}
 
-      {/* Outlet strip */}
+      {/* Outlet strip (Admin → Homepage products, or else in-stock Outlet products) */}
       {outlet.products.length > 0 && (
         <section className="container-site py-6">
           <SectionHeading title="Outlet" href="/collections/outlet" cta="Shop sale" />

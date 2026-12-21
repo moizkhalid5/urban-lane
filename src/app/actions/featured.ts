@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth/guards";
 import { logAudit } from "@/lib/audit";
-import { MAX_FEATURED_PICKS, ensureFeaturedTables, isFeaturedDepartment } from "@/lib/featured";
+import { ensureFeaturedTables, homepageSection } from "@/lib/featured";
 
 export type FeaturedResult = { ok: boolean; message?: string };
 
@@ -13,16 +13,17 @@ function revalidateFeatured() {
   revalidatePath("/admin/featured");
 }
 
-/** Adds a product to the end of a department's row. */
+/** Adds a product to the end of a homepage section (a department's Featured row, New arrivals, Outlet). */
 export async function addFeaturedPick(department: string, productId: string): Promise<FeaturedResult> {
   const user = await requireStaff();
-  if (!isFeaturedDepartment(department)) return { ok: false, message: "Unknown row." };
+  const section = homepageSection(department);
+  if (!section) return { ok: false, message: "Unknown section." };
   await ensureFeaturedTables();
   const product = await prisma.product.findUnique({ where: { id: productId }, select: { id: true, title: true } });
   if (!product) return { ok: false, message: "That product no longer exists." };
   const picks = await prisma.featuredPick.findMany({ where: { department }, select: { productId: true, position: true } });
-  if (picks.some((p) => p.productId === productId)) return { ok: false, message: "That product is already in this row." };
-  if (picks.length >= MAX_FEATURED_PICKS) return { ok: false, message: `A row holds up to ${MAX_FEATURED_PICKS} products. Remove one first.` };
+  if (picks.some((p) => p.productId === productId)) return { ok: false, message: "That product is already in this section." };
+  if (picks.length >= section.max) return { ok: false, message: `${section.title} holds up to ${section.max} products. Remove one first.` };
   const position = Math.max(-1, ...picks.map((p) => p.position)) + 1;
   await prisma.featuredPick.create({ data: { department, productId, position } });
   await logAudit(user.id, "featured.add", "FeaturedPick", productId, { department, title: product.title });
