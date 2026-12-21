@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo, LOGO_COLOUR } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { CookieSettingsButton } from "@/components/analytics/Analytics";
 import { InstagramLink, PhoneLink, SHOW_INSTAGRAM_TIKTOK, SocialLinks, TikTokLink, WhatsAppLink } from "./SocialContact";
@@ -48,8 +49,8 @@ export function Footer({ cookieSettings = false }: { cookieSettings?: boolean })
       {/* links */}
       <div className="container-site grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Link href="/" className="text-lg font-semibold uppercase tracking-[0.2em]">
-            Urban Lane
+          <Link href="/" aria-label="Urban Lane home" className="inline-block" style={{ color: LOGO_COLOUR }}>
+            <Logo className="h-8" />
           </Link>
           <p className="mt-3 max-w-xs text-sm text-ink-muted">
             Premium fashion, beauty and lifestyle. Curated essentials, delivered with care.
