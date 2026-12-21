@@ -10,6 +10,8 @@ import { PhoneLink, SocialLinks } from "./SocialContact";
 import { AnnouncementTicker } from "./AnnouncementTicker";
 import { HERO_ELEMENT_ID, heroForPath } from "@/lib/collection-heroes";
 import { isRedNavItem } from "@/lib/sale-nav";
+import { MegaMenu, hasMenuPanel } from "./MegaMenu";
+import { MobileMenu } from "./MobileMenu";
 
 type Props = {
   nav: NavItem[];
@@ -19,9 +21,11 @@ type Props = {
   isAuthed: boolean;
   isStaff: boolean;
   cartCount: number;
+  /** "Rs 15,000" (Admin → Settings), for the delivery line in the menu; null when delivery is never free */
+  freeDeliveryOver: string | null;
 };
 
-export function Header({ nav, currencies, activeCurrency, announcement, isAuthed, isStaff, cartCount }: Props) {
+export function Header({ nav, currencies, activeCurrency, announcement, isAuthed, isStaff, cartCount, freeDeliveryOver }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,6 +78,20 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
     return () => observer.disconnect();
   }, [heroPage, pathname, pageHero?.tone]);
 
+  // A link in a menu was followed: close the menus.
+  useEffect(() => {
+    setActiveMenu(null);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!activeMenu) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActiveMenu(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeMenu]);
+
+  const openItem = activeMenu ? nav.find((i) => i.slug === activeMenu && hasMenuPanel(i)) : undefined;
   const transparent = heroPage && overHero && !activeMenu && !searchOpen;
   // White menu text over dark artwork; light artwork keeps the usual dark text.
   const whiteText = transparent && heroTone === "dark";
@@ -103,7 +121,7 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
       <div
         ref={menuRow}
         className={cn(
-          "border-b transition-[background-color,color,box-shadow] duration-300",
+          "relative border-b transition-[background-color,color,box-shadow] duration-300",
           whiteText
             ? "border-transparent bg-transparent text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]"
             : transparent
@@ -139,12 +157,18 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
               <div
                 key={item.slug}
                 className="flex items-center"
-                onMouseEnter={() => setActiveMenu(item.columns.length ? item.slug : null)}
+                onMouseEnter={() => setActiveMenu(hasMenuPanel(item) ? item.slug : null)}
+                onFocus={() => setActiveMenu(hasMenuPanel(item) ? item.slug : null)}
               >
                 <Link
                   href={item.href}
+                  aria-expanded={hasMenuPanel(item) ? activeMenu === item.slug : undefined}
                   className={cn(
-                    "px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors",
+                    // tighter on small laptops so seven entries, the currency and four icons fit at 1024px
+                    "relative px-2 py-2 text-sm font-medium uppercase tracking-wide transition-colors xl:px-3",
+                    // a thin line under the entry whose menu is open
+                    "after:absolute after:inset-x-2 after:bottom-0.5 xl:after:inset-x-3 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300",
+                    activeMenu === item.slug && "after:scale-x-100",
                     isRedNavItem(item.slug)
                       ? whiteText
                         ? "text-[#ff8f8f] hover:text-[#ffb3b3]"
@@ -156,36 +180,6 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
                 >
                   {item.name}
                 </Link>
-
-                {/* mega menu */}
-                {activeMenu === item.slug && item.columns.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full animate-fade-in border-y border-line bg-white text-ink [text-shadow:none]">
-                    <div className="container-site grid grid-cols-2 gap-x-8 gap-y-6 py-8 md:grid-cols-4 lg:grid-cols-5">
-                      {item.columns.map((col) => (
-                        <div key={col.slug}>
-                          <Link
-                            href={col.href}
-                            className="mb-3 block text-sm font-medium uppercase tracking-wide text-ink hover:underline"
-                          >
-                            {col.name}
-                          </Link>
-                          <ul className="space-y-2">
-                            {col.children.map((leaf) => (
-                              <li key={leaf.slug}>
-                                <Link
-                                  href={leaf.href}
-                                  className="text-sm text-ink-muted transition-colors hover:text-ink"
-                                >
-                                  {leaf.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             ))}
           </nav>
@@ -231,6 +225,14 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
           </div>
         </div>
 
+        {/* the open menu's panel (desktop), over a dimmed page; moving onto the dimmed page closes it */}
+        {openItem && (
+          <div className="absolute inset-x-0 top-full hidden lg:block">
+            <MegaMenu key={openItem.slug} item={openItem} freeDeliveryOver={freeDeliveryOver} />
+            <div aria-hidden className="h-screen animate-fade-in bg-black/25" onMouseEnter={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} />
+          </div>
+        )}
+
         {/* search bar */}
         {searchOpen && (
           <div className="border-t border-line bg-white text-ink [text-shadow:none]">
@@ -243,12 +245,13 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
 
       {/* mobile drawer */}
       {mobileOpen && (
-        <MobileNav
+        <MobileMenu
           nav={nav}
           isAuthed={isAuthed}
           isStaff={isStaff}
           currencies={currencies}
           activeCurrency={activeCurrency}
+          freeDeliveryOver={freeDeliveryOver}
           onClose={() => setMobileOpen(false)}
         />
       )}
@@ -284,108 +287,11 @@ function SearchForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-function MobileNav({
-  nav,
-  isAuthed,
-  isStaff,
-  currencies,
-  activeCurrency,
-  onClose,
-}: {
-  nav: NavItem[];
-  isAuthed: boolean;
-  isStaff: boolean;
-  currencies: Props["currencies"];
-  activeCurrency: string;
-  onClose: () => void;
-}) {
-  const [open, setOpen] = useState<string | null>(null);
-  return (
-    <div className="fixed inset-0 z-50 lg:hidden">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm animate-drawer-in flex-col bg-white">
-        <div className="flex h-16 items-center justify-between border-b border-line px-4">
-          <span className="text-lg font-semibold uppercase tracking-[0.2em]">Menu</span>
-          <button type="button" onClick={onClose} aria-label="Close">
-            <CloseIcon />
-          </button>
-        </div>
-        <nav className="flex-1 overflow-y-auto px-4 py-2">
-          {nav.map((item) => (
-            <div key={item.slug} className="border-b border-line-soft">
-              <div className="flex items-center justify-between">
-                <Link
-                  href={item.href}
-                  onClick={onClose}
-                  className={cn(
-                    "py-3 text-sm font-medium uppercase tracking-wide",
-                    isRedNavItem(item.slug) ? "text-sale" : "text-ink",
-                  )}
-                >
-                  {item.name}
-                </Link>
-                {item.columns.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setOpen((o) => (o === item.slug ? null : item.slug))}
-                    aria-label="Expand"
-                    className="p-2"
-                  >
-                    <span className={cn("block transition-transform", open === item.slug && "rotate-180")}>
-                      <svg width="12" height="12" viewBox="0 0 10 10">
-                        <path d="M1 3l4 4 4-4" stroke="currentColor" strokeWidth="1.2" fill="none" />
-                      </svg>
-                    </span>
-                  </button>
-                )}
-              </div>
-              {open === item.slug && (
-                <ul className="space-y-1 pb-3 pl-3">
-                  {item.columns.map((col) => (
-                    <li key={col.slug}>
-                      <Link
-                        href={col.href}
-                        onClick={onClose}
-                        className="block py-1.5 text-sm text-ink-soft"
-                      >
-                        {col.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="border-t border-line px-4 py-4 text-sm">
-          <Link href={isAuthed ? "/account" : "/login"} onClick={onClose} className="block py-2">
-            {isAuthed ? "My Account" : "Login / Register"}
-          </Link>
-          {isStaff && (
-            <Link href="/admin" onClick={onClose} className="block py-2">
-              Admin
-            </Link>
-          )}
-          <div className="flex items-center justify-between py-2">
-            <span className="text-ink-muted">Currency</span>
-            <CurrencySwitcher currencies={currencies} active={activeCurrency} openUp />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ── icons ── */
 const ico = "h-[22px] w-[22px]";
 const MenuIcon = () => (
   <svg className={ico} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
     <path d="M3 6h18M3 12h18M3 18h18" />
-  </svg>
-);
-const CloseIcon = () => (
-  <svg className={ico} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
 const SearchIcon = () => (
