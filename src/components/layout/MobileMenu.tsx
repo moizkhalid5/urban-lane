@@ -77,8 +77,8 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
                     <Image src={t.image!} alt="" fill sizes="(max-width: 420px) 33vw, 140px" quality={PHOTO_QUALITY} className="object-cover" />
                     <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                     <span className="absolute inset-x-2.5 bottom-2.5 text-white">
-                      <span className="block text-xl font-light leading-tight">{t.name}</span>
-                      {!!t.count && <span className="block text-[10px] uppercase tracking-[0.12em] text-white/85">{t.count.toLocaleString("en-GB")} styles →</span>}
+                      <span className="block text-2xl font-light leading-tight">{t.name}</span>
+                      {!!t.count && <span className="block text-[11px] uppercase tracking-[0.12em] text-white/85">{t.count.toLocaleString("en-GB")} styles →</span>}
                     </span>
                   </button>
                 ))}
@@ -99,7 +99,7 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
                       type="button"
                       onClick={() => setExpanded((e) => (e === item.slug ? null : item.slug))}
                       aria-expanded={expanded === item.slug}
-                      className="flex w-full items-center justify-between px-4 py-3.5 text-left text-[15px]"
+                      className="flex w-full items-center justify-between px-4 py-3.5 text-left text-[17px]"
                     >
                       {item.name}
                       <span aria-hidden className={cn("text-lg font-light text-ink-muted transition-transform", expanded === item.slug && "rotate-45")}>
@@ -109,13 +109,13 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
                     {expanded === item.slug && (
                       <ul className="pb-2">
                         <li>
-                          <Link href={item.href} onClick={onClose} className="block px-4 py-2 pl-7 text-sm text-ink">
+                          <Link href={item.href} onClick={onClose} className="block px-4 py-2 pl-7 text-base text-ink">
                             All {item.name.toLowerCase()}
                           </Link>
                         </li>
                         {item.columns.map((col) => (
                           <li key={col.slug}>
-                            <Link href={col.href} onClick={onClose} className="flex items-center gap-3 px-4 py-1.5 pl-7 text-sm text-ink-soft">
+                            <Link href={col.href} onClick={onClose} className="flex items-center gap-3 px-4 py-1.5 pl-7 text-base text-ink-soft">
                               <Thumb src={col.image} />
                               {col.name}
                             </Link>
@@ -129,7 +129,7 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
                     <Link
                       href={item.href}
                       onClick={onClose}
-                      className={cn("flex items-center gap-2 px-4 py-3.5 text-[15px]", isRedNavItem(item.slug) ? "text-sale" : "text-ink")}
+                      className={cn("flex items-center gap-2 px-4 py-3.5 text-[17px]", isRedNavItem(item.slug) ? "text-sale" : "text-ink")}
                     >
                       {isRedNavItem(item.slug) && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sale" />}
                       {item.name}
@@ -142,14 +142,14 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
             {brandsItem && (
               <div className="mt-6">
                 <div className="mb-2 flex items-baseline justify-between">
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">Our labels</p>
+                  <p className="text-xs uppercase tracking-[0.14em] text-ink-muted">Our labels</p>
                   <button type="button" onClick={() => setPanel(brandsItem.slug)} className="text-xs underline underline-offset-2">
                     All A–Z
                   </button>
                 </div>
                 <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
                   {(brandsItem.labels?.length ? brandsItem.labels : brandsItem.brands!.slice(0, 12).map((b) => ({ label: b.name, href: b.href }))).map((b) => (
-                    <Link key={b.href} href={b.href} onClick={onClose} className="shrink-0 whitespace-nowrap border border-line bg-white px-3.5 py-2 text-sm">
+                    <Link key={b.href} href={b.href} onClick={onClose} className="shrink-0 whitespace-nowrap border border-line bg-white px-4 py-2.5 text-[15px]">
                       {b.label}
                     </Link>
                   ))}
@@ -159,7 +159,7 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
 
             <div className="mt-6 bg-ink p-4 text-white">
               <ServiceStrip freeDeliveryOver={freeDeliveryOver} dark />
-              <div className="mt-4 space-y-1 border-t border-white/15 pt-3 text-sm">
+              <div className="mt-4 space-y-1 border-t border-white/15 pt-3 text-base">
                 <Link href={isAuthed ? "/account" : "/login"} onClick={onClose} className="flex justify-between py-1.5">
                   <span className="text-white/60">Account</span>
                   <span>{isAuthed ? "My account ›" : "Log in ›"}</span>
@@ -188,7 +188,7 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
           >
             {open && (
               <>
-                <button type="button" onClick={() => setPanel(null)} className="mb-2 flex items-center gap-1 py-1 text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+                <button type="button" onClick={() => setPanel(null)} className="mb-2 flex items-center gap-1 py-1 text-xs uppercase tracking-[0.14em] text-ink-muted">
                   <span aria-hidden className="text-base leading-none">‹</span> Menu
                 </button>
                 {open.brands?.length ? <BrandsPage item={open} onClose={onClose} /> : <DepartmentPage item={open} onClose={onClose} />}
@@ -206,14 +206,14 @@ function DepartmentPage({ item, onClose }: { item: NavItem; onClose: () => void 
   return (
     <>
       <div className="flex items-baseline justify-between">
-        <h2 className="text-3xl font-light tracking-tight">{item.name}</h2>
-        {!!item.count && <span className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">{item.count.toLocaleString("en-GB")} styles</span>}
+        <h2 className="text-4xl font-light tracking-tight">{item.name}</h2>
+        {!!item.count && <span className="text-xs uppercase tracking-[0.12em] text-ink-muted">{item.count.toLocaleString("en-GB")} styles</span>}
       </div>
       <div className="mt-3 flex gap-2">
-        <Link href={item.href} onClick={onClose} className="bg-ink px-4 py-2.5 text-xs font-medium uppercase tracking-[0.1em] text-white">
+        <Link href={item.href} onClick={onClose} className="bg-ink px-4 py-3 text-sm font-medium uppercase tracking-[0.1em] text-white">
           Shop all {possessive(item.name).toLowerCase()} →
         </Link>
-        <Link href={`${item.href}?save=1`} onClick={onClose} className="flex items-center gap-1.5 border border-line bg-white px-4 py-2.5 text-xs uppercase tracking-[0.1em] text-sale">
+        <Link href={`${item.href}?save=1`} onClick={onClose} className="flex items-center gap-1.5 border border-line bg-white px-4 py-3 text-sm uppercase tracking-[0.1em] text-sale">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sale" />
           On offer
         </Link>
@@ -243,10 +243,10 @@ function DepartmentPage({ item, onClose }: { item: NavItem; onClose: () => void 
 
       {!!item.labels?.length && (
         <div className="mt-6">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-ink-muted">Top labels in {possessive(item.name).toLowerCase()}</p>
+          <p className="mb-2 text-xs uppercase tracking-[0.14em] text-ink-muted">Top labels in {possessive(item.name).toLowerCase()}</p>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {item.labels.map((l) => (
-              <Link key={l.href} href={l.href} onClick={onClose} className="shrink-0 whitespace-nowrap border border-line bg-white px-3.5 py-2 text-sm">
+              <Link key={l.href} href={l.href} onClick={onClose} className="shrink-0 whitespace-nowrap border border-line bg-white px-4 py-2.5 text-[15px]">
                 {l.label}
               </Link>
             ))}
@@ -255,8 +255,8 @@ function DepartmentPage({ item, onClose }: { item: NavItem; onClose: () => void 
       )}
       {!!item.sizes?.length && (
         <div className="mt-6" onClick={onClose}>
-          <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-ink-muted">{item.sizesTitle}</p>
-          <Chips links={item.sizes} className="[&>a]:px-3 [&>a]:py-2 [&>a]:text-sm" />
+          <p className="mb-2 text-xs uppercase tracking-[0.14em] text-ink-muted">{item.sizesTitle}</p>
+          <Chips links={item.sizes} className="[&>a]:px-3.5 [&>a]:py-2.5 [&>a]:text-[15px]" />
         </div>
       )}
     </>
@@ -267,9 +267,9 @@ function BrandsPage({ item, onClose }: { item: NavItem; onClose: () => void }) {
   const { q, setQ, shown } = useBrandFilter(item.brands!);
   return (
     <>
-      <h2 className="text-3xl font-light tracking-tight">Brands</h2>
-      <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-ink-muted">{item.brands!.length} labels in stock now</p>
-      <label className="mt-4 flex items-center gap-2 border border-line bg-white px-3 py-2.5 text-[15px] focus-within:border-ink">
+      <h2 className="text-4xl font-light tracking-tight">Brands</h2>
+      <p className="mt-1 text-xs uppercase tracking-[0.12em] text-ink-muted">{item.brands!.length} labels in stock now</p>
+      <label className="mt-4 flex items-center gap-2 border border-line bg-white px-3 py-2.5 text-[17px] focus-within:border-ink">
         <SearchGlyph />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a brand" className="w-full bg-transparent outline-none" />
       </label>
@@ -281,7 +281,7 @@ function BrandsPage({ item, onClose }: { item: NavItem; onClose: () => void }) {
           return (
             <li key={b.slug}>
               {head && <p className="mt-4 pb-1 text-sm italic text-ink-muted">{l}</p>}
-              <Link href={b.href} onClick={onClose} className="block border-b border-line-soft py-2.5 text-[17px] font-light">
+              <Link href={b.href} onClick={onClose} className="block border-b border-line-soft py-3 text-lg font-light">
                 {b.name}
               </Link>
             </li>
@@ -298,7 +298,7 @@ function BrandsPage({ item, onClose }: { item: NavItem; onClose: () => void }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mt-6">
-      <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-ink-muted">{title}</p>
+      <p className="mb-2 text-xs uppercase tracking-[0.14em] text-ink-muted">{title}</p>
       <ul className="divide-y divide-line-soft bg-white">{children}</ul>
     </div>
   );
@@ -307,7 +307,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ href, image, onClose, children }: { href: string; image: string | null; onClose: () => void; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} onClick={onClose} className="flex items-center gap-3 px-3 py-2 text-[15px]">
+      <Link href={href} onClick={onClose} className="flex items-center gap-3 px-3 py-2 text-[17px]">
         <Thumb src={image} />
         <span className="flex-1">{children}</span>
         <span aria-hidden className="text-ink-muted">›</span>
@@ -318,7 +318,7 @@ function Row({ href, image, onClose, children }: { href: string; image: string |
 
 function RowButton({ onClick, hint, children }: { onClick: () => void; hint?: string; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center justify-between px-4 py-3.5 text-left text-[15px]">
+    <button type="button" onClick={onClick} className="flex w-full items-center justify-between px-4 py-3.5 text-left text-[17px]">
       {children}
       <span className="text-xs text-ink-muted">
         {hint} <span aria-hidden>›</span>
@@ -349,7 +349,7 @@ function MenuSearch({ onDone }: { onDone: () => void }) {
       }}
       className="flex items-center border border-line bg-white"
     >
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands…" className="w-full bg-transparent px-3 py-2.5 text-[15px] outline-none" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands…" className="w-full bg-transparent px-3 py-2.5 text-[17px] outline-none" />
       <button type="submit" aria-label="Search" className="px-3 py-2.5">
         <SearchGlyph />
       </button>

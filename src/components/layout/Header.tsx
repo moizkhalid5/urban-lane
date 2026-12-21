@@ -165,7 +165,7 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
                   aria-expanded={hasMenuPanel(item) ? activeMenu === item.slug : undefined}
                   className={cn(
                     // tighter on small laptops so seven entries, the currency and four icons fit at 1024px
-                    "relative px-2 py-2 text-sm font-medium uppercase tracking-wide transition-colors xl:px-3",
+                    "relative px-2 py-2 text-sm font-medium uppercase tracking-wide transition-colors xl:px-3 xl:text-[15px]",
                     // a thin line under the entry whose menu is open
                     "after:absolute after:inset-x-2 after:bottom-0.5 xl:after:inset-x-3 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300",
                     activeMenu === item.slug && "after:scale-x-100",

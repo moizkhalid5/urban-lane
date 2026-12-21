@@ -94,11 +94,11 @@ function DepartmentPanel({ item }: { item: NavItem }) {
 function Intro({ item }: { item: NavItem }) {
   return (
     <div>
-      <Link href={item.href} className="block text-3xl font-light tracking-tight hover:opacity-75">
+      <Link href={item.href} className="block text-4xl font-light tracking-tight hover:opacity-75">
         {item.name}
       </Link>
-      {!!item.count && <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-ink-muted">{styles(item.count)}</p>}
-      <div className="mt-5 space-y-2 text-sm">
+      {!!item.count && <p className="mt-1 text-xs uppercase tracking-[0.14em] text-ink-muted">{styles(item.count)}</p>}
+      <div className="mt-5 space-y-2.5 text-base">
         <Link href={item.href} className="block text-ink hover:underline">
           Shop all {possessive(item.name).toLowerCase()} →
         </Link>
@@ -109,14 +109,14 @@ function Intro({ item }: { item: NavItem }) {
       </div>
       {!!item.sizes?.length && (
         <div className="mt-6">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-ink-muted">{item.sizesTitle}</p>
+          <p className="mb-2 text-xs uppercase tracking-[0.14em] text-ink-muted">{item.sizesTitle}</p>
           <Chips links={item.sizes} />
         </div>
       )}
       {!!item.labels?.length && (
         <div className="mt-6">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.14em] text-ink-muted">Top labels</p>
-          <ul className="space-y-1.5 text-sm">
+          <p className="mb-2 text-xs uppercase tracking-[0.14em] text-ink-muted">Top labels</p>
+          <ul className="space-y-2 text-base">
             {item.labels.slice(0, 5).map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-ink-soft hover:text-ink hover:underline">
@@ -139,14 +139,14 @@ function Group({ title, href, onHover, children }: { title: string; href?: strin
           href={href}
           onMouseEnter={onHover}
           onFocus={onHover}
-          className="mb-2.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted hover:text-ink"
+          className="mb-2.5 block text-xs font-medium uppercase tracking-[0.14em] text-ink-muted hover:text-ink"
         >
           {title}
         </Link>
       ) : (
-        <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">{title}</p>
+        <p className="mb-2.5 text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">{title}</p>
       )}
-      <ul className="space-y-1.5">{children}</ul>
+      <ul className="space-y-2">{children}</ul>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function MenuLink({ href, active, onHover, children }: { href: string; active?: 
         href={href}
         onMouseEnter={onHover}
         onFocus={onHover}
-        className={cn("inline-block text-[15px] transition-[color,transform] duration-200", active ? "translate-x-1 text-ink" : "text-ink-soft hover:text-ink")}
+        className={cn("inline-block text-[17px] transition-[color,transform] duration-200", active ? "translate-x-1 text-ink" : "text-ink-soft hover:text-ink")}
       >
         {children}
       </Link>
@@ -178,9 +178,9 @@ function PreviewCard({ preview }: { preview: Preview }) {
           <Image key={loading} src={loading} alt="" fill sizes="280px" quality={PHOTO_QUALITY} className="object-cover opacity-0" onLoad={() => setShown(loading)} />
         )}
       </Link>
-      <p className="mt-3 text-lg font-light">{preview.name}</p>
-      {preview.description && <p className="mt-0.5 line-clamp-2 text-xs text-ink-muted">{preview.description}</p>}
-      <Link href={preview.href} className="mt-1.5 inline-block text-[11px] uppercase tracking-[0.14em] text-ink hover:underline">
+      <p className="mt-3 text-xl font-light">{preview.name}</p>
+      {preview.description && <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{preview.description}</p>}
+      <Link href={preview.href} className="mt-1.5 inline-block text-xs uppercase tracking-[0.14em] text-ink hover:underline">
         Shop {preview.name} →
       </Link>
     </div>
@@ -208,8 +208,8 @@ function CardsPanel({ item }: { item: NavItem }) {
                 />
               )}
             </div>
-            <p className="mt-2 text-[15px] font-light">{col.name}</p>
-            <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted group-hover:text-ink">Shop →</p>
+            <p className="mt-2 text-[17px] font-light">{col.name}</p>
+            <p className="text-xs uppercase tracking-[0.14em] text-ink-muted group-hover:text-ink">Shop →</p>
           </Link>
         ))}
       </div>
@@ -247,22 +247,22 @@ function BrandsPanel({ brands }: { brands: NavBrand[] }) {
   return (
     <div className="container-site grid grid-cols-[minmax(160px,200px)_1fr] gap-10 py-8 xl:gap-14">
       <div>
-        <Link href="/brands" className="block text-3xl font-light tracking-tight hover:opacity-75">
+        <Link href="/brands" className="block text-4xl font-light tracking-tight hover:opacity-75">
           Brands
         </Link>
-        <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-ink-muted">{brands.length} labels in stock now</p>
-        <label className="mt-5 flex items-center gap-2 border border-line px-3 py-2 text-sm focus-within:border-ink">
+        <p className="mt-1 text-xs uppercase tracking-[0.14em] text-ink-muted">{brands.length} labels in stock now</p>
+        <label className="mt-5 flex items-center gap-2 border border-line px-3 py-2.5 text-base focus-within:border-ink">
           <SearchGlyph />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a brand" className="w-full bg-transparent outline-none" />
         </label>
-        <Link href="/brands" className="mt-4 block text-sm hover:underline">
+        <Link href="/brands" className="mt-4 block text-base hover:underline">
           All brands →
         </Link>
       </div>
 
       <div>
         {!q && (
-          <div className="mb-4 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">
+          <div className="mb-4 flex flex-wrap gap-x-3.5 gap-y-1 text-[15px]">
             {ALPHABET.map((l) =>
               letters.has(l) ? (
                 <button key={l} type="button" onClick={() => jump(l)} className="text-ink-soft hover:text-ink hover:underline">
@@ -276,15 +276,15 @@ function BrandsPanel({ brands }: { brands: NavBrand[] }) {
             )}
           </div>
         )}
-        <div ref={list} className="relative max-h-[320px] overflow-y-auto pb-10 pr-2 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
-          {shown.length === 0 && <p className="text-sm text-ink-muted">No brand called “{q}” in stock right now.</p>}
+        <div ref={list} className="relative max-h-[340px] overflow-y-auto pb-12 pr-2 [mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
+          {shown.length === 0 && <p className="text-base text-ink-muted">No brand called “{q}” in stock right now.</p>}
           <ul className="grid grid-cols-4 gap-x-6">
             {shown.map((b, i) => {
               const l = firstLetter(b.name);
               const startsLetter = i === 0 || firstLetter(shown[i - 1].name) !== l;
               return (
                 <li key={b.slug} data-brand-letter={startsLetter ? l : undefined} className="border-b border-line-soft">
-                  <Link href={b.href} className="block py-1.5 text-[15px] text-ink-soft hover:text-ink">
+                  <Link href={b.href} className="block py-2 text-[17px] text-ink-soft hover:text-ink">
                     {b.name}
                   </Link>
                 </li>
@@ -306,7 +306,7 @@ export function Chips({ links, className }: { links: NavLink[]; className?: stri
         <Link
           key={l.href}
           href={l.href}
-          className="min-w-9 border border-line bg-white px-2 py-1 text-center text-xs text-ink-soft transition-colors hover:border-ink hover:text-ink"
+          className="min-w-10 border border-line bg-white px-2.5 py-1.5 text-center text-sm text-ink-soft transition-colors hover:border-ink hover:text-ink"
         >
           {l.label}
         </Link>
@@ -326,12 +326,12 @@ export function ServiceStrip({ freeDeliveryOver, dark }: { freeDeliveryOver: str
     <div className={dark ? "" : "border-t border-line bg-paper"}>
       <div className={cn(dark ? "space-y-2.5" : "container-site flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3")}>
         {facts.map((f) => (
-          <p key={f.title} className="text-xs">
+          <p key={f.title} className="text-[13px]">
             <span className={cn("mr-2 font-medium uppercase tracking-[0.12em]", dark ? "text-white/60" : "text-ink-muted")}>{f.title}</span>
             <span className={dark ? "text-white" : "text-ink-soft"}>{f.text}</span>
           </p>
         ))}
-        <p className="text-xs">
+        <p className="text-[13px]">
           <span className={cn("mr-2 font-medium uppercase tracking-[0.12em]", dark ? "text-white/60" : "text-ink-muted")}>Help</span>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={cn("hover:underline", dark ? "text-white" : "text-ink-soft")}>
             WhatsApp {STORE_PHONE}
