@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth/guards";
-import { FEATURED_DEPARTMENTS, MAX_FEATURED_PICKS, ensureFeaturedTables } from "@/lib/featured";
+import { HOMEPAGE_SECTIONS, ensureFeaturedTables } from "@/lib/featured";
 import { FeaturedAdmin } from "@/components/admin/FeaturedAdmin";
 
 export const dynamic = "force-dynamic";
 
-/** Admin → Homepage featured: which products show beside the photos in the homepage "Featured" rows. */
+/** Admin → Homepage products: which products the homepage shows in its Featured rows, New arrivals and Outlet. */
 export default async function AdminFeaturedPage() {
   await requireStaff();
   await ensureFeaturedTables();
@@ -29,27 +29,49 @@ export default async function AdminFeaturedPage() {
     prisma.product.findMany({
       where: { status: "ACTIVE" },
       orderBy: { title: "asc" },
-      select: { id: true, title: true, sku: true, gender: true, images: { orderBy: { position: "asc" }, take: 1, select: { url: true } } },
+      select: {
+        id: true,
+        title: true,
+        sku: true,
+        gender: true,
+        isOutlet: true,
+        images: { orderBy: { position: "asc" }, take: 1, select: { url: true } },
+        variants: { where: { isActive: true, stock: { gt: 0 } }, select: { id: true }, take: 1 },
+      },
     }),
   ]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-medium">Homepage featured</h1>
-        <Link href="/#featured-heading" target="_blank" className="btn-secondary">
+        <h1 className="text-2xl font-medium">Homepage products</h1>
+        <Link href="/" target="_blank" className="btn-secondary">
           View homepage
         </Link>
       </div>
-      <p className="max-w-3xl text-sm text-ink-muted">
-        The homepage &ldquo;Featured&rdquo; section has a row for Men&apos;s, Women&apos;s and Kids&apos;: a photo on one half
-        and products on the other. Choose the products for each row here, up to {MAX_FEATURED_PICKS}, in the order they
-        should appear. A row with no products chosen shows that department&apos;s featured products automatically.
-        Products that are hidden or sold out are skipped on the homepage.
-      </p>
+      <div className="max-w-3xl space-y-2 text-sm text-ink-muted">
+        <p>
+          Choose which products the homepage shows in each section, in the order they should appear. A section with no
+          products chosen fills itself automatically. <strong className="font-medium text-ink">Sold-out and hidden products are never
+          shown on the homepage</strong>, whether you chose them or not, so a section never shows something a customer can&apos;t buy.
+        </p>
+        <p>
+          The 3D ring at the top of the homepage has its own page:{" "}
+          <Link href="/admin/ring" className="underline">
+            Homepage ring
+          </Link>
+          .
+        </p>
+      </div>
+      <nav aria-label="Sections" className="flex flex-wrap gap-2 text-sm">
+        {HOMEPAGE_SECTIONS.map((sec) => (
+          <a key={sec.slug} href={`#section-${sec.slug}`} className="rounded-full border border-line px-3 py-1 hover:border-ink">
+            {sec.title}
+          </a>
+        ))}
+      </nav>
       <FeaturedAdmin
-        departments={FEATURED_DEPARTMENTS.map((d) => ({ slug: d.slug, title: d.title }))}
-        max={MAX_FEATURED_PICKS}
+        sections={HOMEPAGE_SECTIONS.map((sec) => ({ ...sec }))}
         picks={picks.map((p) => ({
           id: p.id,
           department: p.department,
@@ -61,7 +83,15 @@ export default async function AdminFeaturedPage() {
           hidden: p.product.status !== "ACTIVE",
           soldOut: !p.product.variants.some((v) => v.stock > 0),
         }))}
-        products={products.map((p) => ({ id: p.id, title: p.title, sku: p.sku, gender: p.gender, image: p.images[0]?.url ?? null }))}
+        products={products.map((p) => ({
+          id: p.id,
+          title: p.title,
+          sku: p.sku,
+          gender: p.gender,
+          isOutlet: p.isOutlet,
+          inStock: p.variants.length > 0,
+          image: p.images[0]?.url ?? null,
+        }))}
       />
     </div>
   );
