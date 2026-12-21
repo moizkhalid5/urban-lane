@@ -17,10 +17,13 @@ export async function createToken(userId: string, type: string, ttlMinutes: numb
 
 /** Validate + consume a token. Returns the userId on success, or null. */
 export async function consumeToken(token: string, type: string): Promise<string | null> {
-  const record = await prisma.token.findUnique({ where: { token } });
-  if (!record || record.type !== type || record.usedAt || record.expiresAt < new Date()) {
-    return null;
-  }
-  await prisma.token.update({ where: { id: record.id }, data: { usedAt: new Date() } });
-  return record.userId;
+  const now = new Date();
+  // Mark it used in the same statement that checks it, so two requests at once can't both use one link.
+  const claimed = await prisma.token.updateMany({
+    where: { token, type, usedAt: null, expiresAt: { gt: now } },
+    data: { usedAt: now },
+  });
+  if (claimed.count !== 1) return null;
+  const record = await prisma.token.findUnique({ where: { token }, select: { userId: true } });
+  return record?.userId ?? null;
 }

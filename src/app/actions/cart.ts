@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { CART_COOKIE } from "@/lib/cart";
 import { cartAddSchema, cartUpdateSchema } from "@/lib/validation";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export type CartActionResult = { ok: boolean; message?: string; count?: number };
 
@@ -41,6 +42,17 @@ async function getOrCreateCartId(): Promise<string> {
   return created.id;
 }
 
+/** True when `cartId` is the caller's own bag (their account's, or the guest bag in their cookie). */
+async function ownsCart(cartId: string): Promise<boolean> {
+  const session = await auth();
+  if (session?.user?.id) {
+    return !!(await prisma.cart.findFirst({ where: { id: cartId, userId: session.user.id }, select: { id: true } }));
+  }
+  const token = (await cookies()).get(CART_COOKIE)?.value;
+  if (!token) return false;
+  return !!(await prisma.cart.findFirst({ where: { id: cartId, token }, select: { id: true } }));
+}
+
 async function countFor(cartId: string): Promise<number> {
   const agg = await prisma.cartItem.aggregate({ where: { cartId }, _sum: { quantity: true } });
   return agg._sum.quantity ?? 0;
@@ -49,6 +61,10 @@ async function countFor(cartId: string): Promise<number> {
 export async function addToCart(input: { variantId: string; quantity?: number }): Promise<CartActionResult> {
   const parsed = cartAddSchema.safeParse({ variantId: input.variantId, quantity: input.quantity ?? 1 });
   if (!parsed.success) return { ok: false, message: "Invalid item." };
+  // Generous for shoppers; stops a script from filling the database with bags.
+  if (!rateLimit(await clientKey("cart"), 120, 10 * 60 * 1000).ok) {
+    return { ok: false, message: "Too many requests. Please wait a minute and try again." };
+  }
 
   const variant = await prisma.productVariant.findUnique({
     where: { id: parsed.data.variantId },
@@ -91,7 +107,7 @@ export async function updateCartItem(input: { itemId: string; quantity: number }
     where: { id: parsed.data.itemId },
     include: { variant: true },
   });
-  if (!item) return { ok: false, message: "Item not found." };
+  if (!item || !(await ownsCart(item.cartId))) return { ok: false, message: "Item not found." };
 
   if (parsed.data.quantity === 0) {
     await prisma.cartItem.delete({ where: { id: item.id } });
@@ -106,8 +122,8 @@ export async function updateCartItem(input: { itemId: string; quantity: number }
 }
 
 export async function removeCartItem(itemId: string): Promise<CartActionResult> {
-  const item = await prisma.cartItem.findUnique({ where: { id: itemId } });
-  if (!item) return { ok: false };
+  const item = typeof itemId === "string" ? await prisma.cartItem.findUnique({ where: { id: itemId } }) : null;
+  if (!item || !(await ownsCart(item.cartId))) return { ok: false };
   await prisma.cartItem.delete({ where: { id: itemId } });
   revalidatePath("/cart");
   return { ok: true, count: await countFor(item.cartId) };

@@ -3,8 +3,8 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      // Content is server-generated from trusted data.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // "<" is escaped so no text inside (e.g. a product name or review) can close the script tag early.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

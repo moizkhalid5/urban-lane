@@ -9,6 +9,7 @@ import { ensureReviewTables } from "@/lib/reviews/db";
 import { prepareImport } from "@/lib/reviews/import";
 import { deleteReviewPhotoFiles } from "@/lib/reviews/photos";
 import { submitCustomerReview } from "@/lib/reviews/submit";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export type ReviewResult = { ok: boolean; message?: string; id?: string };
 
@@ -25,6 +26,10 @@ function revalidateReviews(productSlug?: string | null) {
 // The product page form now posts to /api/reviews (so photos can come with it); this stays for text-only use.
 
 export async function submitReview(input: unknown): Promise<ReviewResult> {
+  // Same limit as /api/reviews (shared counter), so this can't be used to get around it.
+  if (!rateLimit(await clientKey("review"), 6, 60 * 60 * 1000).ok) {
+    return { ok: false, message: "Too many reviews from this connection. Please try again later." };
+  }
   return submitCustomerReview(input);
 }
 

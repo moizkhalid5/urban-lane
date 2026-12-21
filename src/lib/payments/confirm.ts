@@ -7,6 +7,7 @@ import { paymentReceivedTemplate } from "@/lib/email/templates";
 import { formatMoney } from "@/lib/money";
 import { getBaseCurrency } from "@/lib/settings";
 import { APP_URL } from "@/lib/site";
+import { guestOrderPath } from "@/lib/orders/view-key";
 import { paymentLabel } from "@/lib/payments";
 
 /**
@@ -43,7 +44,7 @@ export async function emailPaymentReceived(order: Order, preparing: boolean): Pr
   try {
     const base = await getBaseCurrency();
     // Guests have no account, so their link is the order's confirmation page
-    const orderUrl = order.userId ? `${APP_URL}/account/orders/${order.orderNumber}` : `${APP_URL}/checkout/success/${order.orderNumber}`;
+    const orderUrl = order.userId ? `${APP_URL}/account/orders/${order.orderNumber}` : `${APP_URL}${guestOrderPath(order.orderNumber)}`;
     // Money matters go out from the payments & finance mailbox (manager@).
     await sendEmailOrThrow({
       to: order.email,

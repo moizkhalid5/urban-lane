@@ -5,6 +5,15 @@ import type { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth/password";
 import { loginSchema } from "@/lib/validation";
+import { clientIpFrom } from "@/lib/client-ip";
+import { loginBlocked, recordFailedLogin } from "@/lib/auth/login-limit";
+
+// Compared against when the email has no account, so a wrong email takes as long as a wrong password
+// (otherwise the response time tells an attacker which emails are registered).
+const DUMMY_HASH = "$2a$12$k10LgSJ4EYMjPOVp2IMmyOTQ8qESzQsNriqhb3ce292VzOtPnPlDO";
+// How often a signed-in session re-reads the user's role and active flag from the database, so a
+// removed staff member or a deactivated account loses access within minutes instead of 30 days.
+const RECHECK_MS = 5 * 60 * 1000;
 
 const maxAgeDays = Number(process.env.AUTH_SESSION_MAX_AGE_DAYS || 30);
 
@@ -15,16 +24,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(raw) {
+      async authorize(raw, request) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
 
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !user.passwordHash || !user.isActive) return null;
+        // Brute-force guard. It lives here, not only in the login form's action, because bots can post
+        // straight to /api/auth/callback/credentials and skip the form.
+        const ip = clientIpFrom(request.headers);
+        if (loginBlocked(ip, email)) return null;
 
-        const ok = await verifyPassword(password, user.passwordHash);
-        if (!ok) return null;
+        const user = await prisma.user.findUnique({ where: { email } });
+        const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+        if (!user || !user.passwordHash || !user.isActive || !ok) {
+          recordFailedLogin(ip, email);
+          return null;
+        }
 
         // Block login until the email is verified (issues-doc requirement).
         // The login action surfaces a specific "verify your email" message.
@@ -44,6 +59,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id as string;
         token.role = (user as { role: UserRole }).role;
+        token.checkedAt = Date.now();
+        return token;
+      }
+      if (token.id && Date.now() - (token.checkedAt ?? 0) > RECHECK_MS) {
+        const fresh = await prisma.user.findUnique({ where: { id: token.id }, select: { role: true, isActive: true } });
+        if (!fresh || !fresh.isActive) return null; // account deleted or deactivated: signed out
+        token.role = fresh.role;
+        token.checkedAt = Date.now();
       }
       return token;
     },

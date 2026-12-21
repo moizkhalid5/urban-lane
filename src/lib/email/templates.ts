@@ -30,12 +30,15 @@ function layout(title: string, body: string): string {
 const btn = (href: string, label: string) =>
   `<a href="${href}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 24px;font-size:14px;text-transform:uppercase;letter-spacing:.5px">${label}</a>`;
 
+/** Escape text from customers (names, messages) so it can't add links or markup to the email. */
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 const strip = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 export function verifyEmailTemplate(name: string, url: string) {
   const html = layout(
     "Confirm your email",
-    `<p>Hi ${name || "there"},</p>
+    `<p>Hi ${esc(name || "there")},</p>
      <p>Welcome to ${STORE}. Please confirm your email address to activate your account.</p>
      <p style="margin:24px 0">${btn(url, "Verify email")}</p>
      <p style="font-size:12px;color:#6b6b6b">Or paste this link into your browser:<br>${url}</p>
@@ -47,7 +50,7 @@ export function verifyEmailTemplate(name: string, url: string) {
 export function welcomeTemplate(name: string) {
   const html = layout(
     "Welcome to Urban Lane",
-    `<p>Hi ${name || "there"},</p>
+    `<p>Hi ${esc(name || "there")},</p>
      <p>Your account is now active. Explore the latest in fashion, beauty and lifestyle.</p>
      <p style="margin:24px 0">${btn(APP_URL, "Start shopping")}</p>`,
   );
@@ -57,7 +60,7 @@ export function welcomeTemplate(name: string) {
 export function passwordResetTemplate(name: string, url: string) {
   const html = layout(
     "Reset your password",
-    `<p>Hi ${name || "there"},</p>
+    `<p>Hi ${esc(name || "there")},</p>
      <p>We received a request to reset your password. This link expires in 1 hour.</p>
      <p style="margin:24px 0">${btn(url, "Reset password")}</p>
      <p style="font-size:12px;color:#6b6b6b">If you didn't request this, you can ignore this email.</p>
@@ -73,6 +76,8 @@ export type OrderEmailData = {
   lines: { title: string; qty: number; priceFormatted: string }[];
   /** How the customer pays: the wallet number for Easypaisa / JazzCash, the instructions for a bank transfer. */
   payment?: { label: string; account?: { number: string; name: string | null } | null; bankInstructions?: string | null };
+  /** Where "View order" goes (a guest's private order link); defaults to My account → Orders. */
+  orderUrl?: string;
 };
 
 /** The "How to pay" part of the order email. */
@@ -93,34 +98,32 @@ export function orderConfirmationTemplate(d: OrderEmailData) {
   const rows = d.lines
     .map(
       (l) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #f1f1f1">${l.title} × ${l.qty}</td>
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #f1f1f1">${esc(l.title)} × ${l.qty}</td>
          <td align="right" style="padding:8px 0;border-bottom:1px solid #f1f1f1">${l.priceFormatted}</td></tr>`,
     )
     .join("");
   const html = layout(
-    `Order ${d.orderNumber} confirmed`,
-    `<p>Hi ${d.customerName},</p>
+    `Order ${esc(d.orderNumber)} confirmed`,
+    `<p>Hi ${esc(d.customerName)},</p>
      <p>Thanks for your order. We'll email you again when it ships.</p>
      <table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0">${rows}
        <tr><td style="padding:12px 0;font-weight:600">Total</td>
        <td align="right" style="padding:12px 0;font-weight:600">${d.totalFormatted}</td></tr></table>
      ${paymentHtml(d)}
-     <p style="margin:24px 0">${btn(`${APP_URL}/account/orders`, "View order")}</p>`,
+     <p style="margin:24px 0">${btn(d.orderUrl ?? `${APP_URL}/account/orders`, "View order")}</p>`,
   );
   return { subject: `Order ${d.orderNumber} confirmed — ${STORE}`, html, text: strip(html) };
 }
 
 export function orderStatusTemplate(orderNumber: string, status: string, tracking?: string) {
   const html = layout(
-    `Update on order ${orderNumber}`,
-    `<p>Your order status is now <strong>${status}</strong>.</p>
-     ${tracking ? `<p>Tracking number: <strong>${tracking}</strong></p>` : ""}
+    `Update on order ${esc(orderNumber)}`,
+    `<p>Your order status is now <strong>${esc(status)}</strong>.</p>
+     ${tracking ? `<p>Tracking number: <strong>${esc(tracking)}</strong></p>` : ""}
      <p style="margin:24px 0">${btn(`${APP_URL}/account/orders`, "View order")}</p>`,
   );
   return { subject: `Order ${orderNumber}: ${status} — ${STORE}`, html, text: strip(html) };
 }
-
-const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Sent when an order is marked delivered (and from Admin → Reviews → Ask customers): asks for a review. */
 export function reviewRequestTemplate(firstName: string, orderNumber: string, items: string[], url: string) {
@@ -162,10 +165,10 @@ export function paymentReceivedTemplate(d: {
 
 export function shippingConfirmationTemplate(orderNumber: string, tracking?: string, carrier?: string) {
   const html = layout(
-    `Your order ${orderNumber} has shipped`,
+    `Your order ${esc(orderNumber)} has shipped`,
     `<p>Good news — your order is on its way.</p>
-     ${carrier ? `<p>Carrier: <strong>${carrier}</strong></p>` : ""}
-     ${tracking ? `<p>Tracking number: <strong>${tracking}</strong></p>` : ""}
+     ${carrier ? `<p>Carrier: <strong>${esc(carrier)}</strong></p>` : ""}
+     ${tracking ? `<p>Tracking number: <strong>${esc(tracking)}</strong></p>` : ""}
      <p style="margin:24px 0">${btn(`${APP_URL}/account/orders`, "Track order")}</p>`,
   );
   return { subject: `Shipped: order ${orderNumber} — ${STORE}`, html, text: strip(html) };
@@ -174,9 +177,9 @@ export function shippingConfirmationTemplate(orderNumber: string, tracking?: str
 export function contactNotificationTemplate(name: string, email: string, subject: string, message: string) {
   const html = layout(
     "New contact message",
-    `<p><strong>From:</strong> ${name} (${email})</p>
-     <p><strong>Subject:</strong> ${subject || "—"}</p>
-     <p><strong>Message:</strong></p><p>${message.replace(/\n/g, "<br>")}</p>`,
+    `<p><strong>From:</strong> ${esc(name)} (${esc(email)})</p>
+     <p><strong>Subject:</strong> ${esc(subject || "—")}</p>
+     <p><strong>Message:</strong></p><p>${esc(message).replace(/\n/g, "<br>")}</p>`,
   );
   return { subject: `Contact form: ${subject || "New message"}`, html, text: strip(html) };
 }
@@ -184,10 +187,10 @@ export function contactNotificationTemplate(name: string, email: string, subject
 export function refundNotificationTemplate(email: string, subject: string, reason: string, orderNumber?: string) {
   const html = layout(
     "New refund / return request",
-    `<p><strong>From:</strong> ${email}</p>
-     ${orderNumber ? `<p><strong>Order:</strong> ${orderNumber}</p>` : ""}
-     <p><strong>Subject:</strong> ${subject}</p>
-     <p><strong>Reason:</strong></p><p>${reason.replace(/\n/g, "<br>")}</p>`,
+    `<p><strong>From:</strong> ${esc(email)}</p>
+     ${orderNumber ? `<p><strong>Order:</strong> ${esc(orderNumber)}</p>` : ""}
+     <p><strong>Subject:</strong> ${esc(subject)}</p>
+     <p><strong>Reason:</strong></p><p>${esc(reason).replace(/\n/g, "<br>")}</p>`,
   );
   return { subject: `Refund request: ${subject}`, html, text: strip(html) };
 }
@@ -200,4 +203,17 @@ export function newsletterWelcomeTemplate() {
      <p style="margin:24px 0">${btn(APP_URL, "Shop new in")}</p>`,
   );
   return { subject: `Welcome to the ${STORE} list`, html, text: strip(html) };
+}
+
+/** Sent when someone tries to sign up with an email that already has an account (the sign-up form doesn't say so). */
+export function accountExistsTemplate(name: string) {
+  const html = layout(
+    "You already have an account",
+    `<p>Hi ${esc(name || "there")},</p>
+     <p>Someone (hopefully you) tried to create a new ${STORE} account with this email address, but you already have one.</p>
+     <p style="margin:24px 0">${btn(`${APP_URL}/login`, "Log in")}</p>
+     <p>Forgot your password? <a href="${APP_URL}/forgot-password" style="color:#111">Reset it here</a>.</p>
+     <p style="font-size:12px;color:#6b6b6b">If this wasn't you, you can ignore this email. Your account hasn't changed.</p>`,
+  );
+  return { subject: `Your ${STORE} account`, html, text: strip(html) };
 }

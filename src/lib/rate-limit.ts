@@ -1,6 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 
+import { clientIpFrom } from "@/lib/client-ip";
+
 /**
  * Lightweight in-memory rate limiter (fixed window). Suitable for a single
  * instance; for multi-instance deployments, back this with Redis/Upstash and
@@ -10,6 +12,7 @@ type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
 
 export function rateLimit(key: string, limit: number, windowMs: number): { ok: boolean; retryAfterMs: number } {
+  maybePrune();
   const now = Date.now();
   const bucket = buckets.get(key);
 
@@ -24,14 +27,29 @@ export function rateLimit(key: string, limit: number, windowMs: number): { ok: b
   return { ok: true, retryAfterMs: bucket.resetAt - now };
 }
 
-/** Best-effort client identifier from proxy headers (falls back to "local"). */
+/** True while `key` has used up `limit` in its current window (does not count an attempt). */
+export function isLimited(key: string, limit: number): boolean {
+  const bucket = buckets.get(key);
+  return !!bucket && bucket.resetAt > Date.now() && bucket.count >= limit;
+}
+
+/** Count one attempt against `key` without checking it (e.g. count only failed logins). */
+export function countAttempt(key: string, windowMs: number): void {
+  maybePrune();
+  const now = Date.now();
+  const bucket = buckets.get(key);
+  if (!bucket || bucket.resetAt <= now) buckets.set(key, { count: 1, resetAt: now + windowMs });
+  else bucket.count += 1;
+}
+
+/** The visitor's IP for this request (see lib/client-ip for why this isn't simply X-Forwarded-For[0]). */
+export async function clientIp(): Promise<string> {
+  return clientIpFrom(await headers());
+}
+
+/** Rate-limit key for this visitor in `scope`. */
 export async function clientKey(scope: string): Promise<string> {
-  const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
-    "local";
-  return `${scope}:${ip}`;
+  return `${scope}:${await clientIp()}`;
 }
 
 // Periodically prune expired buckets to bound memory.

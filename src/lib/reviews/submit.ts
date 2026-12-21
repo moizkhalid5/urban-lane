@@ -46,10 +46,11 @@ export async function submitCustomerReview(input: unknown, photos: File[] = []):
   });
   if (already > 0) return { ok: false, message: "You've already reviewed this product. Thank you!" };
 
-  // "Verified buyer" when an order for this product exists under this email or account.
-  const bought = await prisma.orderItem.count({
-    where: { productId: product.id, order: { OR: [{ email }, ...(user ? [{ userId: user.id }] : [])] } },
-  });
+  // "Verified buyer" only when the signed-in account ordered this product. A typed email isn't proof: anyone
+  // could type a real customer's email to get the badge. (Guests get it through their emailed review link.)
+  const bought = user
+    ? await prisma.orderItem.count({ where: { productId: product.id, order: { userId: user.id } } })
+    : 0;
 
   let saved: Awaited<ReturnType<typeof saveReviewPhotos>> = [];
   try {

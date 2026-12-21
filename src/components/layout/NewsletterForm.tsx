@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { subscribeNewsletter, type ActionState } from "@/app/actions/newsletter";
+import { HumanCheck } from "@/components/forms/HumanCheck";
 
 const initial: ActionState = { ok: false, message: "" };
 
@@ -10,7 +11,8 @@ export function NewsletterForm() {
 
   return (
     <div>
-      <form action={action} className="flex max-w-md gap-2">
+      <form action={action} className="relative flex max-w-md gap-2">
+        <HumanCheck resetKey={state} />
         <input
           type="email"
           name="email"
