@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { Analytics } from "@/components/analytics/Analytics";
 import { getAnalyticsIds } from "@/lib/analytics/settings";
 import { SALE_NAV_SLUG, activeSale } from "@/lib/sale";
+import { rupees } from "@/lib/seo/meta";
 
 // The storefront renders per request (cart, currency cookie, session) and reads
 // the database in this layout. Forcing dynamic rendering keeps the production
@@ -48,6 +49,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         isAuthed={!!user}
         isStaff={isStaff}
         cartCount={cartCount}
+        freeDeliveryOver={settings.freeShippingThresholdCents != null ? rupees(settings.freeShippingThresholdCents) : null}
       />
       <main className="flex-1">{children}</main>
       <Footer cookieSettings={measure} />
