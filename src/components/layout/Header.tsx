@@ -12,6 +12,7 @@ import { HERO_ELEMENT_ID, heroForPath } from "@/lib/collection-heroes";
 import { isRedNavItem } from "@/lib/sale-nav";
 import { MegaMenu, hasMenuPanel } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
+import { Logo, LOGO_COLOUR } from "./Logo";
 
 type Props = {
   nav: NavItem[];
@@ -132,12 +133,13 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
       >
         {/* main row. Currency and the staff Admin link sit with the icons; Help is in the footer. */}
         {/* 48px tall on phones and tablets, 64px from lg (banners under the menu match: PageHeroBanner,
-            HomeHeroSlider). The logo is centred until lg. */}
+            HomeHeroSlider). The logo is always centred; from xl the departments sit on the left (below xl
+            they don't fit beside a centred logo, so small laptops and tablets use the menu button). */}
         <div className="container-site relative flex h-12 items-center gap-4 lg:h-16">
           {/* mobile menu button */}
           <button
             type="button"
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
           >
@@ -146,13 +148,15 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
 
           <Link
             href="/"
-            className="absolute left-1/2 shrink-0 -translate-x-1/2 text-lg font-semibold uppercase tracking-[0.18em] lg:static lg:mr-6 lg:translate-x-0 lg:text-xl lg:tracking-[0.2em]"
+            aria-label="Urban Lane home"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-colors duration-300"
+            style={{ color: whiteText ? "#fff" : LOGO_COLOUR }}
           >
-            Urban&nbsp;Lane
+            <Logo className="h-[21px] lg:h-[26px] min-[1700px]:h-8" />
           </Link>
 
           {/* desktop nav */}
-          <nav className="hidden flex-1 items-stretch gap-1 lg:flex">
+          <nav className="hidden items-stretch gap-1 xl:flex">
             {nav.map((item) => (
               <div
                 key={item.slug}
@@ -164,10 +168,10 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
                   href={item.href}
                   aria-expanded={hasMenuPanel(item) ? activeMenu === item.slug : undefined}
                   className={cn(
-                    // tighter on small laptops so seven entries, the currency and four icons fit at 1024px
-                    "relative px-2 py-2 text-sm font-medium uppercase tracking-wide transition-colors xl:px-3 xl:text-[15px]",
+                    // tighter on 1280–1535px laptops so the seven entries end before the centred logo
+                    "relative px-2 py-2 text-[13px] font-medium uppercase tracking-wide transition-colors 2xl:px-2.5 2xl:text-[15px]",
                     // a thin line under the entry whose menu is open
-                    "after:absolute after:inset-x-2 after:bottom-0.5 xl:after:inset-x-3 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300",
+                    "after:absolute after:inset-x-2 after:bottom-0.5 2xl:after:inset-x-2.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300",
                     activeMenu === item.slug && "after:scale-x-100",
                     isRedNavItem(item.slug)
                       ? whiteText
@@ -227,7 +231,7 @@ export function Header({ nav, currencies, activeCurrency, announcement, isAuthed
 
         {/* the open menu's panel (desktop), over a dimmed page; moving onto the dimmed page closes it */}
         {openItem && (
-          <div className="absolute inset-x-0 top-full hidden lg:block">
+          <div className="absolute inset-x-0 top-full hidden xl:block">
             <MegaMenu key={openItem.slug} item={openItem} freeDeliveryOver={freeDeliveryOver} />
             <div aria-hidden className="h-screen animate-fade-in bg-black/25" onMouseEnter={() => setActiveMenu(null)} onClick={() => setActiveMenu(null)} />
           </div>

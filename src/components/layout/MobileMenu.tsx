@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Logo, LOGO_COLOUR } from "./Logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,11 +45,14 @@ export function MobileMenu({ nav, isAuthed, isStaff, currencies, activeCurrency,
   }, [panel, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+    <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="absolute inset-0 flex animate-drawer-in flex-col overflow-hidden bg-paper sm:right-auto sm:w-[420px]">
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-white px-4">
-          <span className="text-base font-semibold uppercase tracking-[0.2em]">Urban Lane</span>
+          <span style={{ color: LOGO_COLOUR }}>
+            <Logo className="h-5" />
+            <span className="sr-only">Urban Lane</span>
+          </span>
           <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 p-2">
             <CloseGlyph />
           </button>
