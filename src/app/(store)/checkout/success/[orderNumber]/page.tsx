@@ -8,19 +8,55 @@ import { getOrderBundle } from "@/lib/bundles";
 import { OrderPaymentBox } from "@/components/checkout/OrderPaymentBox";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
 import { ANALYTICS_CURRENCY, rupees } from "@/lib/analytics/track";
+import { auth } from "@/auth";
+import { isOrderViewKey } from "@/lib/orders/view-key";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 /** Only an order placed in the last day counts as a purchase here (not an old link opened again later). */
 const PURCHASE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
-export default async function OrderSuccessPage({ params }: { params: Promise<{ orderNumber: string }> }) {
+export default async function OrderSuccessPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ k?: string | string[] }>;
+}) {
   const { orderNumber } = await params;
+  const { k } = await searchParams;
   const order = await prisma.order.findUnique({
     where: { orderNumber },
     include: { items: true },
   });
-  if (!order) notFound();
+
+  // Full details only for the customer: the account that placed it, or the private link from checkout
+  // and the order emails. Anyone else (e.g. someone trying order numbers) gets a bare "received" page,
+  // and only a few tries.
+  const session = await auth();
+  const allowed =
+    !!order &&
+    ((!!order.userId && session?.user?.id === order.userId) ||
+      isOrderViewKey(order.orderNumber, typeof k === "string" ? k : null) ||
+      session?.user?.role === "ADMIN" ||
+      session?.user?.role === "STAFF");
+  if (!allowed) {
+    if (!rateLimit(await clientKey("order-view"), 20, 15 * 60 * 1000).ok || !order) notFound();
+    return (
+      <div className="container-site max-w-2xl py-16 text-center">
+        <h1 className="text-3xl font-medium">Order {order.orderNumber}</h1>
+        <p className="mt-3 text-ink-muted">
+          This order has been received. To see its details, open the link in your order email, or log in if you
+          ordered with an account.
+        </p>
+        <div className="mt-8 flex justify-center gap-4">
+          <Link href="/" className="btn-secondary">Continue shopping</Link>
+          <Link href="/account/orders" className="btn-primary">My orders</Link>
+        </div>
+      </div>
+    );
+  }
   // The colour-bundle part of the discount (lib/bundles.ts); the rest is the discount code.
   const bundle = await getOrderBundle(order.id);
   const otherDiscount = order.discountCents - (bundle?.cents ?? 0);

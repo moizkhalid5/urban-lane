@@ -18,9 +18,12 @@ import { sendEmail, teamAddress } from "@/lib/email";
 import { orderConfirmationTemplate } from "@/lib/email/templates";
 import { formatMoney } from "@/lib/money";
 import { getBaseCurrency } from "@/lib/settings";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { guestOrderPath, orderViewKey } from "@/lib/orders/view-key";
+import { APP_URL } from "@/lib/site";
 
 export type PlaceOrderResult =
-  | { ok: true; orderNumber: string; redirectUrl?: string }
+  | { ok: true; orderNumber: string; viewKey: string; redirectUrl?: string }
   | { ok: false; error: string };
 
 /** Validate an optional coupon code; returns the coupon or null (never throws). */
@@ -42,6 +45,10 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check your details." };
   }
   const data = parsed.data;
+  // Stops a script from placing fake (e.g. cash-on-delivery) orders in bulk, which would also tie up stock.
+  if (!rateLimit(await clientKey("order"), 10, 60 * 60 * 1000).ok) {
+    return { ok: false, error: "Too many orders from this connection. Please wait a while or message us on WhatsApp." };
+  }
 
   const wallets = await getPaymentSettings();
   const [cart, settings, session] = await Promise.all([getCart(), getSiteSettings(), auth()]);
@@ -130,10 +137,12 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
 
       // Decrement stock + bump sales counters.
       for (const line of cart.lines) {
-        await tx.productVariant.update({
-          where: { id: line.variantId },
+        // Only if the stock is still there (two shoppers buying the last one at the same moment).
+        const taken = await tx.productVariant.updateMany({
+          where: { id: line.variantId, stock: { gte: line.quantity } },
           data: { stock: { decrement: line.quantity } },
         });
+        if (taken.count === 0) throw new Error(`Sorry, "${line.title}" just sold out.`);
         await tx.product.update({
           where: { id: line.productId },
           data: { salesCount: { increment: line.quantity } },
@@ -141,7 +150,14 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
       }
 
       if (coupon) {
-        await tx.coupon.update({ where: { id: coupon.id }, data: { timesRedeemed: { increment: 1 } } });
+        const used = await tx.coupon.updateMany({
+          where: {
+            id: coupon.id,
+            ...(coupon.maxRedemptions != null ? { timesRedeemed: { lt: coupon.maxRedemptions } } : {}),
+          },
+          data: { timesRedeemed: { increment: 1 } },
+        });
+        if (used.count === 0) throw new Error("That discount code has just been used up.");
       }
 
       // Clear the cart.
@@ -169,6 +185,7 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   const confirmation = orderConfirmationTemplate({
     orderNumber,
     customerName: data.firstName,
+    orderUrl: session?.user?.id ? `${APP_URL}/account/orders/${orderNumber}` : `${APP_URL}${guestOrderPath(orderNumber)}`,
     totalFormatted: formatMoney(totals.totalCents, base),
     payment: {
       label: gateway.label,
@@ -198,6 +215,7 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
 
   revalidatePath("/cart");
 
-  if (init.kind === "redirect") return { ok: true, orderNumber, redirectUrl: init.url };
-  return { ok: true, orderNumber };
+  const viewKey = orderViewKey(orderNumber);
+  if (init.kind === "redirect") return { ok: true, orderNumber, viewKey, redirectUrl: init.url };
+  return { ok: true, orderNumber, viewKey };
 }

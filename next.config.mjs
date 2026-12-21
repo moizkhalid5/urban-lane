@@ -65,6 +65,18 @@ const nextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+          // Browsers only ever reach the shop over HTTPS for the next year, even if someone types http://
+          // or a network tries to downgrade the connection. (Subdomains are left out on purpose.)
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          // Hardening that doesn't restrict the shop's own scripts, analytics or images: no other site may
+          // frame these pages (clickjacking), no plugin content, no <base> hijacking, and forms may only
+          // post back to this site.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
+          },
+          // Pages opened from here (e.g. WhatsApp links) can't reach back into this tab.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         ],
       },
       {

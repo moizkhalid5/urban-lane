@@ -57,7 +57,7 @@ export function CheckoutForm({
       const res = await placeOrder(payload);
       if (res.ok) {
         if (res.redirectUrl) window.location.href = res.redirectUrl;
-        else router.push(`/checkout/success/${res.orderNumber}`);
+        else router.push(`/checkout/success/${res.orderNumber}?k=${res.viewKey}`);
       } else {
         setError(res.error);
         window.scrollTo({ top: 0, behavior: "smooth" });

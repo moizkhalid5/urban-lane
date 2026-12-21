@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { HumanCheck } from "@/components/forms/HumanCheck";
 import { submitContact, type FormState } from "@/app/actions/contact";
 
 const init: FormState = { ok: false, message: "" };
@@ -13,7 +14,8 @@ export function ContactForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="relative space-y-4">
+      <HumanCheck resetKey={state} />
       {state.message && <p className="text-sm text-sale">{state.message}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

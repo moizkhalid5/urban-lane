@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { loginUser, type LoginResult } from "@/app/actions/session";
 import { registerUser, forgotPassword, resetPassword, type FormResult } from "@/app/actions/auth";
 import { track } from "@/lib/analytics/track";
+import { HumanCheck } from "@/components/forms/HumanCheck";
 
 const initLogin: LoginResult = { ok: false, message: "" };
 const initForm: FormResult = { ok: false, message: "" };
@@ -20,11 +21,17 @@ function Alert({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   );
 }
 
+/** Only pages on this site: a link like /login?callbackUrl=https://fake-site must not send people away after they log in. */
+function safeCallback(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\") || /[\u0000-\u001f]/.test(raw)) return "/account";
+  return raw;
+}
+
 export function LoginForm() {
   const [state, action, pending] = useActionState(loginUser, initLogin);
   const router = useRouter();
   const params = useSearchParams();
-  const callbackUrl = params.get("callbackUrl") || "/account";
+  const callbackUrl = safeCallback(params.get("callbackUrl"));
 
   useEffect(() => {
     if (state.ok) {
@@ -69,6 +76,7 @@ export function RegisterForm() {
       <Alert ok={state.ok}>{state.message}</Alert>
       {!state.ok && (
         <>
+          <HumanCheck resetKey={state} />
           <div>
             <label className="label" htmlFor="name">Full name</label>
             <input id="name" name="name" required className="input" autoComplete="name" />

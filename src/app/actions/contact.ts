@@ -5,10 +5,12 @@ import { contactSchema, refundSchema } from "@/lib/validation";
 import { sendEmail, teamAddress } from "@/lib/email";
 import { contactNotificationTemplate, refundNotificationTemplate } from "@/lib/email/templates";
 import { rateLimit, clientKey } from "@/lib/rate-limit";
+import { passedHumanCheck, HUMAN_CHECK_FAILED } from "@/lib/bot-check";
 
 export type FormState = { ok: boolean; message: string };
 
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!passedHumanCheck(formData)) return { ok: false, message: HUMAN_CHECK_FAILED };
   const limit = rateLimit(await clientKey("contact"), 5, 15 * 60 * 1000);
   if (!limit.ok) return { ok: false, message: "Too many submissions. Please try again later." };
 
@@ -36,6 +38,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
 }
 
 export async function submitRefund(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!passedHumanCheck(formData)) return { ok: false, message: HUMAN_CHECK_FAILED };
   const limit = rateLimit(await clientKey("refund"), 5, 15 * 60 * 1000);
   if (!limit.ok) return { ok: false, message: "Too many submissions. Please try again later." };
 
